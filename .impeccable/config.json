@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "privacy.html"
+        ],
+        "createdAt": "2026-11-11T19:24:47.194Z",
+        "reason": "agent decided: h2 size (24px vs 16px body, 1.5x) is set by .prose-page h2 in src/index.css, which the scanner does not read from the HTML; rendered screenshot shows clear h1/h2/body steps"
+      }
+    ]
+  }
+}

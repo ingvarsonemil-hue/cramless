@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F2F5FA" />
+    <title>Privacy: {{APP_NAME}}</title>
+    <meta name="description" content="What {{APP_NAME}} collects when you join the waitlist, why, and how to have it deleted." />
+    <link rel="canonical" href="{{SITE_URL}}/privacy.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="module" src="/src/privacy.js"></script>
+  </head>
+  <body>
+    <header class="border-b border-ink/20 bg-page">
+      <div class="mx-auto flex min-h-[4.5rem] w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a href="/" class="font-display text-2xl font-black">{{APP_NAME}}</a>
+        <a href="/" class="inline-flex min-h-11 items-center font-semibold text-blue underline underline-offset-4 hover:text-blue-deep">Back to the page</a>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-5xl px-4 pt-6 pb-14 sm:px-6 lg:pt-10">
+      <div class="prose-page max-w-2xl">
+        <h1 class="font-display text-[clamp(2.5rem,9vw,4rem)] leading-[1.05] font-black tracking-[-0.03em]">Privacy</h1>
+        <p class="mt-3 text-lg">The short version: we collect what you type into the waitlist form, use it to tell you when your spot opens, and delete it if you ask.</p>
+
+        <h2>What we collect</h2>
+        <ul>
+          <li>Your email address.</li>
+          <li>The date of your next exam.</li>
+          <li>The subject, if you choose to add it.</li>
+          <li>Which link brought you here, for example a specific video.</li>
+        </ul>
+        <p>The page sets no cookies and has no trackers. It saves one small note in your own browser so the form does not ask you twice.</p>
+
+        <h2>Why we collect it</h2>
+        <p>Your email is used to tell you when your spot opens. Your exam date decides the order: soonest exams first. The subject and the link help us understand who {{APP_NAME}} is for. We do not sell or share any of it, and we do not send newsletters.</p>
+
+        <h2>Where it is kept</h2>
+        <p>Signups are stored by Netlify, the company that hosts this site, on servers that may be outside your country.</p>
+
+        <h2>How long we keep it</h2>
+        <p>Until your spot has opened and you have been told, or until you ask us to delete it, whichever comes first.</p>
+
+        <h2>Your choices</h2>
+        <p>You can ask to see, correct or delete what we hold about you at any time. Write to {{CONTACT_LINE}}.</p>
+
+        <h2>Age</h2>
+        <p>{{APP_NAME}} is for students aged 13 and older. If you are under 18, check with a parent or guardian before you join.</p>
+
+        <h2>Who runs it</h2>
+        <p>{{APP_NAME}} is an independent project. You can reach the person behind it at {{CONTACT_LINE}}.</p>
+      </div>
+    </main>
+  </body>
+</html>
