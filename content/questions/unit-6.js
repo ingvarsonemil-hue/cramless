@@ -1,0 +1,215 @@
+// Unit 6: 1865–1898. See unit-1.js for how to review this file.
+
+export default [
+  {
+    id: 'u6-carnegie',
+    intro: 'Andrew Carnegie, steel industrialist, magazine essay, 1889',
+    body: '“The man who dies leaving behind him millions of available wealth, which was his to administer during life, will pass away ‘unwept, unhonored, and unsung’ … The man who dies thus rich dies disgraced.”',
+    citation: 'Andrew Carnegie, “Wealth,” North American Review (1889)',
+    questions: [
+      {
+        id: 'u6-q01',
+        prompt: 'Carnegie argued that the wealthy had a duty to',
+        choices: [
+          'give their fortunes away to benefit society during their lifetimes',
+          'pass their fortunes to their children',
+          'pay higher wages to all workers',
+          'support government ownership of industry',
+        ],
+        answer: 'A',
+        explanation: 'This “Gospel of Wealth” held that the rich should use their money for libraries, schools and other public goods.',
+      },
+      {
+        id: 'u6-q02',
+        prompt: 'Carnegie built his steel empire largely through vertical integration, which means',
+        choices: [
+          'controlling every stage of production, from raw materials to shipping',
+          'merging with competitors that make the same product',
+          'letting workers own shares of the company',
+          'selling only to the federal government',
+        ],
+        answer: 'A',
+        explanation: 'Carnegie owned iron mines, coal fields, railroads and ships so he could cut costs at every stage.',
+      },
+      {
+        id: 'u6-q03',
+        prompt: 'Which event showed the conflict between industrialists like Carnegie and organized labor?',
+        choices: [
+          'The Homestead Strike of 1892 at a Carnegie steel plant',
+          'The Seneca Falls Convention',
+          'The Lowell mill strikes of the 1830s',
+          'The Whiskey Rebellion',
+        ],
+        answer: 'A',
+        explanation: 'Managers at Homestead brought in armed Pinkerton guards and broke the union after a violent clash.',
+        diagnostic: true,
+      },
+    ],
+  },
+  {
+    id: 'u6-omaha',
+    intro: 'Platform of the People’s (Populist) Party, adopted in Omaha, Nebraska, 1892',
+    body: '“We meet in the midst of a nation brought to the verge of moral, political, and material ruin. … The fruits of the toil of millions are boldly stolen to build up colossal fortunes for a few.”',
+    citation: 'Omaha Platform of the People’s Party (1892)',
+    questions: [
+      {
+        id: 'u6-q04',
+        prompt: 'The Populist Party drew most of its support from',
+        choices: [
+          'farmers in the South and West',
+          'factory owners in the Northeast',
+          'bankers in large cities',
+          'recent immigrants from Asia',
+        ],
+        answer: 'A',
+        explanation: 'Populism grew out of the Farmers’ Alliances, which fought falling crop prices, debt and high railroad rates.',
+      },
+      {
+        id: 'u6-q05',
+        prompt: 'Which was one of the Populists’ demands?',
+        choices: [
+          'Free coinage of silver to increase the money supply',
+          'A return to the gold standard only',
+          'Ending all federal regulation of business',
+          'Higher tariffs on farm imports',
+        ],
+        answer: 'A',
+        explanation: 'More money in circulation would raise crop prices and make debts easier to repay.',
+      },
+      {
+        id: 'u6-q06',
+        prompt: 'Several Populist demands were later adopted during the Progressive Era, including',
+        choices: [
+          'a graduated income tax and the direct election of senators',
+          'government ownership of all factories',
+          'the end of the two-party system',
+          'free land for all farmers',
+        ],
+        answer: 'A',
+        explanation: 'The 16th Amendment (income tax) and 17th Amendment (direct election of senators) were both ratified in 1913.',
+      },
+    ],
+  },
+  {
+    id: 'u6-exclusion',
+    intro: 'Act of Congress, 1882',
+    body: '“Whereas in the opinion of the Government of the United States the coming of Chinese laborers to this country endangers the good order of certain localities within the territory thereof …”',
+    citation: 'Chinese Exclusion Act (1882)',
+    questions: [
+      {
+        id: 'u6-q07',
+        prompt: 'The law was the first major federal law to',
+        choices: [
+          'restrict immigration based on nationality',
+          'encourage immigration from Asia',
+          'grant citizenship to all immigrants',
+          'limit immigration from Europe',
+        ],
+        answer: 'A',
+        explanation: 'It banned Chinese laborers from entering the U.S. and was renewed until 1943.',
+      },
+      {
+        id: 'u6-q08',
+        prompt: 'Support for the law was strongest among',
+        choices: [
+          'white workers in the West who saw Chinese laborers as competition',
+          'railroad owners who wanted cheap labor',
+          'abolitionists in New England',
+          'Southern planters',
+        ],
+        answer: 'A',
+        explanation: 'Many Chinese immigrants had built the transcontinental railroad. Western workers blamed them for low wages.',
+      },
+    ],
+  },
+  {
+    id: 'u6-chief-joseph',
+    intro: 'Chief Joseph of the Nez Perce, statement on surrendering to the U.S. Army, 1877',
+    body: '“I am tired of fighting. … Hear me, my chiefs! I am tired; my heart is sick and sad. From where the sun now stands I will fight no more forever.”',
+    citation: 'Surrender speech of Chief Joseph, as reported in Harper’s Weekly (1877)',
+    questions: [
+      {
+        id: 'u6-q09',
+        prompt: 'The Nez Perce were fleeing because the U.S. government was trying to',
+        choices: [
+          'force them onto a smaller reservation',
+          'make them U.S. citizens',
+          'hire them to build railroads',
+          'move them to Mexico',
+        ],
+        answer: 'A',
+        explanation: 'After gold and settlers came, the government shrank Nez Perce land and ordered them onto a reservation.',
+      },
+      {
+        id: 'u6-q10',
+        prompt: 'Which law of 1887 aimed to assimilate Native Americans by dividing reservation land into individual plots?',
+        choices: ['The Dawes Act', 'The Homestead Act', 'The Indian Removal Act', 'The Indian Reorganization Act'],
+        answer: 'A',
+        explanation: 'The Dawes Act broke up tribal land, and Native nations lost much of their remaining land as “surplus” was sold.',
+      },
+      {
+        id: 'u6-q11',
+        prompt: 'Which development did the most to speed white settlement of the Great Plains after the Civil War?',
+        choices: [
+          'The transcontinental railroad, completed in 1869',
+          'The Erie Canal',
+          'The Louisiana Purchase',
+          'The Wilmot Proviso',
+        ],
+        answer: 'A',
+        explanation: 'Railroads brought settlers and carried cattle and grain to market. Along with the near-destruction of the buffalo, they reshaped the West.',
+      },
+    ],
+  },
+  {
+    id: 'u6-plessy',
+    intro: 'Justice John Marshall Harlan, dissenting opinion in Plessy v. Ferguson, 1896',
+    body: '“Our Constitution is color-blind, and neither knows nor tolerates classes among citizens. In respect of civil rights, all citizens are equal before the law.”',
+    citation: 'Plessy v. Ferguson, 163 U.S. 537 (1896), Harlan, J., dissenting',
+    questions: [
+      {
+        id: 'u6-q12',
+        prompt: 'The majority in Plessy v. Ferguson ruled that',
+        choices: [
+          'racial segregation was constitutional if facilities were “separate but equal”',
+          'segregation in public schools was unconstitutional',
+          'African Americans could not be citizens',
+          'states had to integrate railroad cars',
+        ],
+        answer: 'A',
+        explanation: 'Plessy gave legal cover to Jim Crow segregation for more than half a century.',
+      },
+      {
+        id: 'u6-q13',
+        prompt: 'In the same period, Southern states kept most African Americans from voting through',
+        choices: [
+          'poll taxes, literacy tests and grandfather clauses',
+          'the Fifteenth Amendment',
+          'federal troops at polling places',
+          'the direct election of senators',
+        ],
+        answer: 'A',
+        explanation: 'These measures got around the Fifteenth Amendment without naming race.',
+      },
+      {
+        id: 'u6-q14',
+        prompt: 'Booker T. Washington’s response to Jim Crow differed from W. E. B. Du Bois’s in that Washington',
+        choices: [
+          'urged African Americans to focus on vocational training and economic progress first',
+          'demanded immediate political and social equality',
+          'founded the NAACP',
+          'called for African Americans to move to Africa',
+        ],
+        answer: 'A',
+        explanation: 'Washington’s Atlanta Compromise speech (1895) put economic progress first. Du Bois pushed for full civil rights.',
+      },
+      {
+        id: 'u6-q15',
+        prompt: 'Harlan’s view was later reflected in which ruling?',
+        choices: ['Brown v. Board of Education (1954)', 'Dred Scott v. Sandford (1857)', 'Korematsu v. United States (1944)', 'Schenck v. United States (1919)'],
+        answer: 'A',
+        explanation: 'Brown v. Board rejected “separate but equal” in public schools.',
+      },
+    ],
+  },
+]

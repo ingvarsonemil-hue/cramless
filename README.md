@@ -1,8 +1,103 @@
 # Cramless
 
-Landing page, fake demo and waitlist. It exists to test one thing: will 10 US high school students with a real exam date join within 30 days of the TikTok and Instagram videos?
+Landing page, waitlist, and v1 of the APUSH study loop.
 
-The page is aimed at AP US History students. There is no demo: it explains what is being built and collects waitlist signups.
+- `/` is the landing page and waitlist (Netlify Forms).
+- `/diagnostic` is a free 10-question diagnostic. No login. It ends with the student's weakest units.
+- `/login` sends a Supabase login email containing a link and a 6-digit code.
+- `/study` shows progress per unit and the days left until the exam (May 7, 2027).
+- `/session` is the daily session: 15 questions, 9 of them from the 3 weakest units. A 15-minute timer shows a notice when time is up but doesn't stop the session.
+- `/admin` shows weekly active students. It only works for emails in the `admins` table.
+
+## Study app setup (Supabase)
+
+Do these steps once, in this order.
+
+### 1. Create the database
+
+1. Create a project at supabase.com.
+2. Open the SQL editor and run all of `supabase/migrations/20261202000000_study_loop.sql`. It creates the tables, Row Level Security policies, grading triggers and admin functions.
+3. In the SQL editor, run all of `supabase/seed.sql`. This loads the 135 questions. Run it again whenever the questions change.
+
+If you use the Supabase CLI instead: `supabase link`, then `supabase db push`, then run `seed.sql` in the SQL editor.
+
+### 2. Set up login
+
+In Supabase, go to Authentication:
+
+- **URL Configuration**: set Site URL to `https://trycramless.netlify.app`. Add `https://trycramless.netlify.app/**` and `http://localhost:5173/**` to Redirect URLs.
+- **Email Templates**: edit both "Magic Link" and "Confirm signup" so the email shows the code as well as the link. Students who open Cramless inside TikTok or Instagram should type the code, because a tapped link opens in a different browser that does not have their diagnostic.
+
+  ```html
+  <h2>Your Cramless login</h2>
+  <p>Your code: <strong>{{ .Token }}</strong></p>
+  <p>Or tap this link: <a href="{{ .ConfirmationURL }}">Log in to Cramless</a></p>
+  ```
+
+- **SMTP Settings**: Supabase's built-in email is only for testing. It is heavily rate-limited and may only deliver to your own team's addresses. Before real students sign up, connect your own email provider (for example Resend or Postmark) under custom SMTP.
+
+### 3. Connect the site
+
+Under Project Settings > API, copy the Project URL and the **anon** (or **publishable**) key. Never use the `service_role` or secret key.
+
+- Locally: copy `.env.example` to `.env.local` and fill in both values.
+- On Netlify: go to Site configuration > Environment variables, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then redeploy.
+
+The build adds your Supabase URL to the Content-Security-Policy automatically. It stops with an error if a key looks like a service role or secret key. If the variables are missing, the landing page still builds and the study app says it isn't connected.
+
+### 4. Make yourself an admin
+
+Log in once on the site with your email, then run this in the SQL editor:
+
+```sql
+insert into public.admins (email) values ('you@example.com');
+```
+
+Then open `/admin`.
+
+## Weekly active students
+
+A student is active in a week if they completed at least one session in it: either a daily session or a saved diagnostic. Weeks start Monday, in UTC.
+
+- On the site: `/admin` shows the last 26 weeks and the rolling count for the last 7 days.
+- In the Supabase SQL editor:
+
+  ```sql
+  select * from public.weekly_actives;
+
+  -- Students active in the last 7 days, right now:
+  select count(distinct user_id) from public.study_sessions
+  where completed_at >= now() - interval '7 days';
+  ```
+
+`daily_session_students` counts only students who did a daily session that week, not just the diagnostic.
+
+## Security model
+
+- Every table has Row Level Security enabled. Students can only read their own profile, sessions and answers.
+- Questions are public, because the diagnostic works without login. That includes the answer key, so a determined student could look up answers. They would only be fooling themselves.
+- The database grades every answer and counts every score. The browser can't mark an answer correct or change a score.
+- `admins` and the `weekly_actives` view can't be read from the browser. The admin page goes through `admin_weekly_actives()`, which first checks that the caller's confirmed email is in `admins`.
+
+## Questions
+
+The questions live in `content/questions/unit-1.js` to `unit-9.js`: 15 per unit, in sets built around a short source. Each file explains how to edit it. After editing, run:
+
+```bash
+npm run seed
+```
+
+This checks every question (4 choices, a valid answer, unique ids, 10 diagnostic questions in total) and rewrites `supabase/seed.sql`. Then run `seed.sql` in Supabase again.
+
+Students see the answer choices in a shuffled order. Quoted sources come from public-domain texts (old translations and U.S. government documents) and were written from memory. Check each quote against its source before launch.
+
+## Tests
+
+```bash
+npm test
+```
+
+This runs the question-picking tests (weakest-unit ranking, the 60/40 split, preferring unseen questions).
 
 ## Before you deploy
 
@@ -47,4 +142,4 @@ Edit `APP_NAME` in `src/config.js`. `TAGLINE` in the same file sets the headline
 
 ## Security headers
 
-`netlify.toml` sets a Content-Security-Policy and related headers. If you add an outside script, font or analytics tool, allow it there or the browser will block it.
+`netlify.toml` sets the basic security headers. The Content-Security-Policy is written to `dist/_headers` by `vite.config.js`, so it can allow your Supabase project. If you add an outside script, font or analytics tool, allow it in `securityHeaders` in `vite.config.js`, or the browser will block it.

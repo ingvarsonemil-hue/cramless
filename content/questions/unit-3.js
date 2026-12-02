@@ -1,0 +1,220 @@
+// Unit 3: 1754–1800. See unit-1.js for how to review this file.
+
+export default [
+  {
+    id: 'u3-proclamation',
+    intro: 'Royal Proclamation issued by King George III, 1763',
+    body: '“We do further declare it to be Our Royal Will and Pleasure … to reserve under our Sovereignty, Protection, and Dominion, for the use of the said Indians, all the Lands and Territories lying to the Westward of the Sources of the Rivers which fall into the Sea from the West and North West.”',
+    citation: 'Royal Proclamation of 1763',
+    questions: [
+      {
+        id: 'u3-q01',
+        prompt: 'The proclamation was issued most directly in response to',
+        choices: [
+          'the Boston Tea Party',
+          'Pontiac’s Rebellion and the end of the French and Indian War',
+          'the signing of the Declaration of Independence',
+          'Shays’ Rebellion',
+        ],
+        answer: 'B',
+        explanation: 'After winning land from France in 1763, Britain faced a Native uprising led by Pontiac and tried to limit conflict by closing land west of the Appalachians.',
+        diagnostic: true,
+      },
+      {
+        id: 'u3-q02',
+        prompt: 'Many colonists reacted to the proclamation with',
+        choices: [
+          'gratitude for British protection',
+          'anger, because they believed they had fought for access to western land',
+          'indifference, since few colonists wanted to move west',
+          'calls to return the land to France',
+        ],
+        answer: 'B',
+        explanation: 'Colonists and land speculators wanted the Ohio Valley and resented being blocked from it.',
+      },
+      {
+        id: 'u3-q03',
+        prompt: 'The proclamation was part of a broader shift in which Britain',
+        choices: [
+          'gave the colonies full independence',
+          'ended salutary neglect and took tighter control of the colonies',
+          'stopped stationing troops in North America',
+          'lowered taxes on colonists to reward their war service',
+        ],
+        answer: 'B',
+        explanation: 'Deep in debt after the war, Britain began enforcing laws and passing new taxes, such as the Sugar Act and Stamp Act.',
+      },
+    ],
+  },
+  {
+    id: 'u3-paine',
+    intro: 'Thomas Paine, pamphlet published in Philadelphia, January 1776',
+    body: '“Small islands not capable of protecting themselves are the proper objects for kingdoms to take under their care; but there is something very absurd, in supposing a continent to be perpetually governed by an island.”',
+    citation: 'Thomas Paine, Common Sense (1776)',
+    questions: [
+      {
+        id: 'u3-q04',
+        prompt: 'Paine’s main purpose in Common Sense was to',
+        choices: [
+          'urge colonists to seek a compromise with Parliament',
+          'persuade colonists to declare independence from Britain',
+          'defend the power of the king',
+          'argue for a strong national bank',
+        ],
+        answer: 'B',
+        explanation: 'Paine argued in plain language that independence was common sense, and the pamphlet sold widely in 1776.',
+      },
+      {
+        id: 'u3-q05',
+        prompt: 'Common Sense was especially influential because it',
+        choices: [
+          'was written in Latin for educated readers',
+          'used plain language that ordinary colonists could understand',
+          'was approved by the British government',
+          'was read only by members of the Continental Congress',
+        ],
+        answer: 'B',
+        explanation: 'Its simple, direct style reached a mass audience and was read aloud in taverns and homes.',
+      },
+      {
+        id: 'u3-q06',
+        prompt: 'Paine’s attack on monarchy reflects which set of ideas?',
+        choices: [
+          'Mercantilism',
+          'Enlightenment republicanism',
+          'Divine right of kings',
+          'Social Darwinism',
+        ],
+        answer: 'B',
+        explanation: 'Paine drew on Enlightenment ideas that government should rest on the people, not on hereditary rulers.',
+      },
+    ],
+  },
+  {
+    id: 'u3-abigail-adams',
+    intro: 'Abigail Adams, letter to her husband, John Adams, March 1776',
+    body: '“In the new Code of Laws which I suppose it will be necessary for you to make I desire you would Remember the Ladies, and be more generous and favourable to them than your ancestors.”',
+    citation: 'Letter from Abigail Adams to John Adams, 31 March 1776, Adams Family Papers',
+    questions: [
+      {
+        id: 'u3-q07',
+        prompt: 'The letter best illustrates how the American Revolution',
+        choices: [
+          'immediately gave women the right to vote',
+          'led some Americans to question existing social hierarchies',
+          'had no effect on ideas about women',
+          'was opposed by most women in the colonies',
+        ],
+        answer: 'B',
+        explanation: 'Revolutionary talk of liberty and equality led some, like Adams, to ask whether those ideals applied to women.',
+      },
+      {
+        id: 'u3-q08',
+        prompt: 'After the Revolution, the idea of “republican motherhood” held that women should',
+        choices: [
+          'hold public office',
+          'raise virtuous sons and daughters who would sustain the republic',
+          'serve in the army',
+          'give up all education',
+        ],
+        answer: 'B',
+        explanation: 'Republican motherhood gave women a political role inside the home and supported more education for women.',
+      },
+    ],
+  },
+  {
+    id: 'u3-federalist-10',
+    intro: 'James Madison, essay urging New York to ratify the Constitution, 1787',
+    body: '“Among the numerous advantages promised by a well constructed Union, none deserves to be more accurately developed than its tendency to break and control the violence of faction.”',
+    citation: 'James Madison, The Federalist No. 10 (1787)',
+    questions: [
+      {
+        id: 'u3-q09',
+        prompt: 'Madison argued that a large republic would',
+        choices: [
+          'make factions more dangerous',
+          'control factions because many competing interests would keep any one from dominating',
+          'need a king to keep order',
+          'eliminate political disagreement completely',
+        ],
+        answer: 'B',
+        explanation: 'In Federalist No. 10, Madison argued that a large, diverse republic makes it hard for one faction to take over.',
+      },
+      {
+        id: 'u3-q10',
+        prompt: 'Which event did the most to convince leaders that the Articles of Confederation needed to be replaced?',
+        choices: [
+          'Shays’ Rebellion, which the national government could not put down',
+          'The Whiskey Rebellion',
+          'The XYZ Affair',
+          'The Louisiana Purchase',
+        ],
+        answer: 'A',
+        explanation: 'Shays’ Rebellion (1786–1787) showed how weak the national government was under the Articles.',
+      },
+      {
+        id: 'u3-q11',
+        prompt: 'Anti-Federalists opposed ratification mainly because they feared',
+        choices: [
+          'the national government would be too weak to defend the country',
+          'a strong central government would threaten individual liberty and states’ rights',
+          'the Constitution would end slavery',
+          'the Constitution gave too much power to the states',
+        ],
+        answer: 'B',
+        explanation: 'Anti-Federalists worried about centralized power. Their demands led to the Bill of Rights in 1791.',
+      },
+    ],
+  },
+  {
+    id: 'u3-farewell',
+    intro: 'George Washington, Farewell Address, 1796',
+    body: '“The great rule of conduct for us in regard to foreign nations is in extending our commercial relations, to have with them as little political connection as possible.”',
+    citation: 'George Washington, Farewell Address (1796)',
+    questions: [
+      {
+        id: 'u3-q12',
+        prompt: 'Washington’s advice was most directly shaped by',
+        choices: [
+          'debates over whether to support France in its war with Britain',
+          'the War of 1812',
+          'the Mexican-American War',
+          'conflict with Spain over Florida in the 1810s',
+        ],
+        answer: 'A',
+        explanation: 'Wars between revolutionary France and Britain split Americans. Washington’s Neutrality Proclamation of 1793 kept the U.S. out.',
+      },
+      {
+        id: 'u3-q13',
+        prompt: 'In the same address, Washington also warned against',
+        choices: [
+          'the dangers of political parties',
+          'expanding the size of the navy',
+          'the abolition of slavery',
+          'trade with Asia',
+        ],
+        answer: 'A',
+        explanation: 'Washington warned that party conflict, then growing between Federalists and Democratic-Republicans, could divide the nation.',
+      },
+      {
+        id: 'u3-q14',
+        prompt: 'The first political parties formed largely over disagreements about',
+        choices: [
+          'Alexander Hamilton’s financial plan and the power of the federal government',
+          'whether to admit Texas to the Union',
+          'women’s suffrage',
+          'the building of transcontinental railroads',
+        ],
+        answer: 'A',
+        explanation: 'Hamilton’s national bank and debt plan divided Federalists from Jefferson and Madison’s Democratic-Republicans.',
+      },
+      {
+        id: 'u3-q15',
+        prompt: 'Which law, passed under President John Adams, critics said violated freedom of speech?',
+        choices: ['The Sedition Act of 1798', 'The Judiciary Act of 1789', 'The Northwest Ordinance', 'The Embargo Act'],
+        answer: 'A',
+        explanation: 'The Sedition Act made it a crime to criticize the government. Jefferson and Madison responded with the Kentucky and Virginia Resolutions.',
+      },
+    ],
+  },
+]

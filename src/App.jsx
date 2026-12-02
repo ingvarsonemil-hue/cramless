@@ -59,6 +59,15 @@ export default function App() {
               then 15-minute daily sessions work on them. It isn’t live yet.
             </p>
             <div className="mt-6 max-w-2xl">
+              <a
+                href="/diagnostic"
+                className="press inline-flex h-13 w-full items-center justify-center rounded-[10px] bg-ink px-5 font-bold text-white hover:bg-ink/85 sm:w-auto"
+              >
+                Take the free diagnostic
+              </a>
+              <p className="mt-2 text-sm text-muted">10 questions. No login. See your weakest units.</p>
+            </div>
+            <div className="mt-8 max-w-2xl">
               <WaitlistForm buttonLabel="Join the waitlist" joined={joined} onJoined={handleJoined} />
             </div>
           </section>
