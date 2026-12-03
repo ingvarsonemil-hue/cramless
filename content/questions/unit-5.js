@@ -1,0 +1,200 @@
+// Unit 5: 1844–1877. See unit-1.js for how to review this file.
+
+export default [
+  {
+    id: 'u5-osullivan',
+    intro: 'John L. O’Sullivan, magazine editor, writing about the annexation of Texas, 1845',
+    body: '“… the fulfillment of our manifest destiny to overspread the continent allotted by Providence for the free development of our yearly multiplying millions.”',
+    citation: 'John L. O’Sullivan, “Annexation,” United States Magazine and Democratic Review (1845)',
+    questions: [
+      {
+        id: 'u5-q01',
+        prompt: 'The idea expressed in the excerpt was most often used to justify',
+        choices: [
+          'the expansion of the United States westward to the Pacific',
+          'the purchase of colonies in Africa',
+          'limits on immigration from Europe',
+          'returning land to Native nations',
+        ],
+        answer: 'A',
+        explanation: 'Manifest destiny was the belief that the U.S. was meant by God to spread across the continent.',
+      },
+      {
+        id: 'u5-q02',
+        prompt: 'The annexation of Texas in 1845 most directly led to',
+        choices: ['the Mexican-American War', 'the War of 1812', 'the Spanish-American War', 'the French and Indian War'],
+        answer: 'A',
+        explanation: 'A border dispute after annexation led to war with Mexico in 1846.',
+      },
+      {
+        id: 'u5-q03',
+        prompt: 'The Wilmot Proviso (1846) increased sectional tension because it proposed',
+        choices: [
+          'banning slavery in any territory gained from Mexico',
+          'allowing slavery in all western territories',
+          'returning California to Mexico',
+          'ending the international slave trade',
+        ],
+        answer: 'A',
+        explanation: 'The Proviso never passed the Senate, but it made slavery in new territories the central issue of national politics.',
+      },
+    ],
+  },
+  {
+    id: 'u5-douglass',
+    intro: 'Frederick Douglass, speech in Rochester, New York, 1852',
+    body: '“What, to the American slave, is your 4th of July? I answer: a day that reveals to him, more than all other days in the year, the gross injustice and cruelty to which he is the constant victim.”',
+    citation: 'Frederick Douglass, “What to the Slave Is the Fourth of July?” (1852)',
+    questions: [
+      {
+        id: 'u5-q04',
+        prompt: 'Douglass’s main point is that',
+        choices: [
+          'American celebrations of freedom were hypocritical while slavery continued',
+          'enslaved people should not celebrate national holidays',
+          'the Declaration of Independence should be repealed',
+          'slavery was slowly disappearing on its own',
+        ],
+        answer: 'A',
+        explanation: 'Douglass contrasted the nation’s ideals of liberty with the reality of slavery.',
+      },
+      {
+        id: 'u5-q05',
+        prompt: 'Which law, passed two years before this speech, angered many Northerners by requiring them to help return people who escaped slavery?',
+        choices: ['The Fugitive Slave Act of 1850', 'The Kansas-Nebraska Act', 'The Homestead Act', 'The Northwest Ordinance'],
+        answer: 'A',
+        explanation: 'Part of the Compromise of 1850, the Fugitive Slave Act turned many Northerners against slavery.',
+      },
+      {
+        id: 'u5-q06',
+        prompt: 'Which book, published in 1852, turned many Northern readers against slavery?',
+        choices: ['Uncle Tom’s Cabin', 'Common Sense', 'The Jungle', 'How the Other Half Lives'],
+        answer: 'A',
+        explanation: 'Harriet Beecher Stowe’s novel sold hundreds of thousands of copies and outraged the South.',
+      },
+    ],
+  },
+  {
+    id: 'u5-house-divided',
+    intro: 'Abraham Lincoln, speech accepting the Republican nomination for U.S. Senate in Illinois, 1858',
+    body: '“A house divided against itself cannot stand. I believe this government cannot endure, permanently half slave and half free.”',
+    citation: 'Abraham Lincoln, “House Divided” speech (1858)',
+    questions: [
+      {
+        id: 'u5-q07',
+        prompt: 'Which Supreme Court decision, issued the year before this speech, ruled that Congress could not ban slavery in the territories?',
+        choices: ['Dred Scott v. Sandford', 'Marbury v. Madison', 'Plessy v. Ferguson', 'Gibbons v. Ogden'],
+        answer: 'A',
+        explanation: 'Dred Scott (1857) said Black people were not citizens and that Congress could not bar slavery from territories.',
+        diagnostic: true,
+      },
+      {
+        id: 'u5-q08',
+        prompt: 'The Republican Party in the 1850s was united mainly by opposition to',
+        choices: [
+          'the expansion of slavery into western territories',
+          'all immigration',
+          'the building of railroads',
+          'high tariffs',
+        ],
+        answer: 'A',
+        explanation: 'Republicans formed after the Kansas-Nebraska Act (1854) around “free soil”: keeping slavery out of the West.',
+      },
+      {
+        id: 'u5-q09',
+        prompt: 'Lincoln’s election as president in 1860 most directly led to',
+        choices: [
+          'the secession of Southern states, starting with South Carolina',
+          'the immediate abolition of slavery',
+          'the Missouri Compromise',
+          'the end of the Republican Party',
+        ],
+        answer: 'A',
+        explanation: 'Southern states saw Lincoln’s victory as a threat to slavery and began seceding in December 1860.',
+      },
+    ],
+  },
+  {
+    id: 'u5-emancipation',
+    intro: 'President Abraham Lincoln, proclamation issued January 1, 1863',
+    body: '“All persons held as slaves within any State or designated part of a State, the people whereof shall then be in rebellion against the United States, shall be then, thenceforward, and forever free.”',
+    citation: 'The Emancipation Proclamation (1863)',
+    questions: [
+      {
+        id: 'u5-q10',
+        prompt: 'The proclamation applied only to',
+        choices: [
+          'areas in rebellion against the United States',
+          'the border states that stayed in the Union',
+          'the western territories',
+          'enslaved people who had served in the army',
+        ],
+        answer: 'A',
+        explanation: 'It did not free enslaved people in loyal border states, which Lincoln needed to keep in the Union.',
+      },
+      {
+        id: 'u5-q11',
+        prompt: 'An important effect of the proclamation was that it',
+        choices: [
+          'made the end of slavery a Union war aim and opened the army to Black soldiers',
+          'immediately ended the war',
+          'brought Britain into the war on the Confederate side',
+          'gave formerly enslaved people the right to vote',
+        ],
+        answer: 'A',
+        explanation: 'About 180,000 Black soldiers served in the Union army, and the proclamation discouraged Britain from backing the Confederacy.',
+      },
+      {
+        id: 'u5-q12',
+        prompt: 'Slavery was ended throughout the United States by',
+        choices: ['the Thirteenth Amendment', 'the Emancipation Proclamation', 'the Fifteenth Amendment', 'the Compromise of 1877'],
+        answer: 'A',
+        explanation: 'The Thirteenth Amendment (1865) abolished slavery everywhere in the country.',
+      },
+    ],
+  },
+  {
+    id: 'u5-fourteenth',
+    intro: 'Fourteenth Amendment to the U.S. Constitution, Section 1, ratified 1868',
+    body: '“All persons born or naturalized in the United States, and subject to the jurisdiction thereof, are citizens of the United States and of the State wherein they reside. … nor shall any State deprive any person of life, liberty, or property, without due process of law; nor deny to any person within its jurisdiction the equal protection of the laws.”',
+    citation: 'U.S. Constitution, Amendment XIV',
+    questions: [
+      {
+        id: 'u5-q13',
+        prompt: 'Congress proposed the amendment most directly in response to',
+        choices: [
+          'Black Codes passed by Southern states to restrict freedpeople',
+          'the Indian Removal Act',
+          'the Chinese Exclusion Act',
+          'the Seneca Falls Convention',
+        ],
+        answer: 'A',
+        explanation: 'Black Codes limited freedpeople’s rights. Radical Republicans answered with citizenship and equal protection.',
+      },
+      {
+        id: 'u5-q14',
+        prompt: 'In the 20th century, the equal protection clause was most important as the basis for',
+        choices: [
+          'Brown v. Board of Education, which ended legal school segregation',
+          'the Louisiana Purchase',
+          'the creation of the Federal Reserve',
+          'Prohibition',
+        ],
+        answer: 'A',
+        explanation: 'Brown v. Board (1954) held that segregated schools violated equal protection.',
+      },
+      {
+        id: 'u5-q15',
+        prompt: 'Reconstruction ended when, as part of the Compromise of 1877,',
+        choices: [
+          'federal troops were withdrawn from the South',
+          'the Fifteenth Amendment was repealed',
+          'Southern states rejoined the Union for the first time',
+          'freedpeople were given 40 acres each',
+        ],
+        answer: 'A',
+        explanation: 'Withdrawing troops let white Democrats take back control of Southern state governments.',
+      },
+    ],
+  },
+]

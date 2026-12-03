@@ -1,0 +1,225 @@
+// Unit 9: 1980–present. See unit-1.js for how to review this file.
+
+export default [
+  {
+    id: 'u9-reagan-inaugural',
+    intro: 'President Ronald Reagan, first inaugural address, January 1981',
+    body: '“In this present crisis, government is not the solution to our problem; government is the problem.”',
+    citation: 'Ronald Reagan, First Inaugural Address (1981)',
+    questions: [
+      {
+        id: 'u9-q01',
+        prompt: 'Reagan’s statement reflects which political trend?',
+        choices: [
+          'The rise of conservatism and distrust of federal power',
+          'Growing support for New Deal programs',
+          'The expansion of the Great Society',
+          'The rise of the Progressive Party',
+        ],
+        answer: 'A',
+        explanation: 'Reagan led a conservative movement that wanted lower taxes, less regulation and smaller government.',
+        diagnostic: true,
+      },
+      {
+        id: 'u9-q02',
+        prompt: 'The “crisis” Reagan referred to was most directly',
+        choices: [
+          'high inflation and unemployment in the late 1970s',
+          'the collapse of the Soviet Union',
+          'the September 11 attacks',
+          'the Great Depression',
+        ],
+        answer: 'A',
+        explanation: '“Stagflation,” together with high interest rates and energy shocks, hurt the economy in the 1970s.',
+      },
+      {
+        id: 'u9-q03',
+        prompt: 'Which groups formed an important part of Reagan’s coalition?',
+        choices: [
+          'Evangelical Christians and the “New Right”',
+          'Labor unions and civil rights groups',
+          'Populist farmers',
+          'Antiwar student groups',
+        ],
+        answer: 'A',
+        explanation: 'Religious conservatives such as the Moral Majority mobilized behind Reagan.',
+      },
+    ],
+  },
+  {
+    id: 'u9-brandenburg',
+    intro: 'President Ronald Reagan, speech at the Brandenburg Gate in West Berlin, 1987',
+    body: '“General Secretary Gorbachev, if you seek peace, if you seek prosperity for the Soviet Union and Eastern Europe, if you seek liberalization: Come here to this gate! Mr. Gorbachev, open this gate! Mr. Gorbachev, tear down this wall!”',
+    citation: 'Ronald Reagan, remarks at the Brandenburg Gate (1987)',
+    questions: [
+      {
+        id: 'u9-q04',
+        prompt: 'The speech came during a period in which',
+        choices: [
+          'Soviet leader Mikhail Gorbachev was introducing reforms and the Cold War was easing',
+          'the Soviet Union was building the Berlin Wall',
+          'the United States was withdrawing from NATO',
+          'the Cuban Missile Crisis was underway',
+        ],
+        answer: 'A',
+        explanation: 'Gorbachev’s glasnost and perestroika opened the Soviet system to change.',
+      },
+      {
+        id: 'u9-q05',
+        prompt: 'In the same year, Reagan and Gorbachev signed the INF Treaty, which',
+        choices: [
+          'eliminated a whole class of intermediate-range nuclear missiles',
+          'ended the Vietnam War',
+          'created the United Nations',
+          'divided Germany into four zones',
+        ],
+        answer: 'A',
+        explanation: 'The INF Treaty (1987) was the first to eliminate an entire category of nuclear weapons.',
+      },
+      {
+        id: 'u9-q06',
+        prompt: 'After the Soviet Union collapsed in 1991, U.S. foreign policy',
+        choices: [
+          'shifted to new challenges, including regional conflicts and later terrorism',
+          'returned to strict isolationism',
+          'focused on containing communism in Europe',
+          'ended all military alliances',
+        ],
+        answer: 'A',
+        explanation: 'With the Cold War over, the U.S. was the sole superpower and faced conflicts such as the Persian Gulf War and in the Balkans.',
+      },
+    ],
+  },
+  {
+    id: 'u9-bush-2001',
+    intro: 'President George W. Bush, address to Congress, September 20, 2001',
+    body: '“Our war on terror begins with al Qaeda, but it does not end there. It will not end until every terrorist group of global reach has been found, stopped and defeated.”',
+    citation: 'George W. Bush, address to a joint session of Congress (2001)',
+    questions: [
+      {
+        id: 'u9-q07',
+        prompt: 'Shortly after this speech, the United States',
+        choices: [
+          'invaded Afghanistan to remove the Taliban, which had sheltered al Qaeda',
+          'withdrew from the United Nations',
+          'signed a peace treaty with al Qaeda',
+          'ended all military operations in the Middle East',
+        ],
+        answer: 'A',
+        explanation: 'U.S. forces entered Afghanistan in October 2001.',
+      },
+      {
+        id: 'u9-q08',
+        prompt: 'The USA PATRIOT Act (2001) sparked debate over',
+        choices: [
+          'the balance between national security and civil liberties',
+          'whether to raise tariffs',
+          'the admission of new states',
+          'the gold standard',
+        ],
+        answer: 'A',
+        explanation: 'The act expanded government surveillance powers, which critics said threatened privacy rights.',
+      },
+    ],
+  },
+  {
+    id: 'u9-foreign-born',
+    intro: 'Foreign-born share of the U.S. population',
+    body: '1970: 4.7%\n1990: 7.9%\n2010: 12.9%',
+    citation: 'U.S. Census Bureau data, prepared for Cramless',
+    questions: [
+      {
+        id: 'u9-q09',
+        prompt: 'The trend in the data was most directly caused by',
+        choices: [
+          'the Immigration and Nationality Act of 1965, which ended national-origin quotas',
+          'the Chinese Exclusion Act',
+          'the Immigration Act of 1924',
+          'the end of World War I',
+        ],
+        answer: 'A',
+        explanation: 'After 1965, immigration rose sharply, especially from Latin America and Asia.',
+      },
+      {
+        id: 'u9-q10',
+        prompt: 'Compared with immigrants in 1900, most immigrants after 1970 came from',
+        choices: [
+          'Latin America and Asia',
+          'Northern and Western Europe',
+          'Southern and Eastern Europe',
+          'Africa only',
+        ],
+        answer: 'A',
+        explanation: 'Around 1900, most immigrants came from Europe. After 1970, most came from Latin America and Asia.',
+      },
+      {
+        id: 'u9-q11',
+        prompt: 'Which law of 1986 legalized many undocumented immigrants while adding penalties for employers who hired them?',
+        choices: [
+          'The Immigration Reform and Control Act',
+          'The Immigration and Nationality Act',
+          'The Civil Rights Act',
+          'The North American Free Trade Agreement',
+        ],
+        answer: 'A',
+        explanation: 'IRCA, signed by Reagan, legalized about 3 million people and created employer sanctions.',
+      },
+    ],
+  },
+  {
+    id: 'u9-clinton-1996',
+    intro: 'President Bill Clinton, State of the Union address, January 1996',
+    body: '“We know big government does not have all the answers. We know there’s not a program for every problem. … The era of big government is over.”',
+    citation: 'William J. Clinton, State of the Union Address (1996)',
+    questions: [
+      {
+        id: 'u9-q12',
+        prompt: 'Clinton’s statement best reflects',
+        choices: [
+          'the Democratic Party moving toward the political center',
+          'a return to New Deal liberalism',
+          'support for expanding the Great Society',
+          'the rise of the Populist Party',
+        ],
+        answer: 'A',
+        explanation: 'Clinton and the “New Democrats” accepted parts of the conservative critique of big government.',
+      },
+      {
+        id: 'u9-q13',
+        prompt: 'Later in 1996, Clinton signed a law that',
+        choices: [
+          'reformed welfare by adding work requirements and time limits',
+          'created Medicare',
+          'raised the top income tax rate to 90%',
+          'ended Social Security',
+        ],
+        answer: 'A',
+        explanation: 'The Personal Responsibility and Work Opportunity Act replaced the old welfare program with one tied to work.',
+      },
+      {
+        id: 'u9-q14',
+        prompt: 'The North American Free Trade Agreement (NAFTA), which took effect in 1994, is an example of',
+        choices: [
+          'growing economic globalization',
+          'a return to high protective tariffs',
+          'U.S. isolation from world trade',
+          'the end of trade with Mexico',
+        ],
+        answer: 'A',
+        explanation: 'NAFTA lowered trade barriers between the U.S., Canada and Mexico.',
+      },
+      {
+        id: 'u9-q15',
+        prompt: 'The spread of personal computers and the internet in the 1990s most changed',
+        choices: [
+          'how Americans worked, communicated and got information',
+          'the number of states in the Union',
+          'the voting age',
+          'the structure of the Supreme Court',
+        ],
+        answer: 'A',
+        explanation: 'Digital technology reshaped the economy and daily life, creating new industries and new debates about privacy.',
+      },
+    ],
+  },
+]

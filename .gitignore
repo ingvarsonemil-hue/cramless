@@ -1,3 +1,10 @@
 node_modules
 dist
 .netlify
+.env
+.env.local
+.env.*.local
+
+# Local tool state
+.impeccable/
+.claude/

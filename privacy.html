@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#F2F5FA" />
     <title>Privacy: {{APP_NAME}}</title>
-    <meta name="description" content="What {{APP_NAME}} collects when you join the waitlist, why, and how to have it deleted." />
+    <meta name="description" content="What {{APP_NAME}} collects when you make an account or joined the waitlist, why, and how to have it deleted." />
     <link rel="canonical" href="{{SITE_URL}}/privacy.html" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script type="module" src="/src/privacy.js"></script>
@@ -14,41 +14,62 @@
     <header class="border-b border-ink/20 bg-page">
       <div class="mx-auto flex min-h-[4.5rem] w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <a href="/" class="font-display text-2xl font-black">{{APP_NAME}}</a>
-        <a href="/" class="inline-flex min-h-11 items-center font-semibold text-blue underline underline-offset-4 hover:text-blue-deep">Back to the page</a>
+        <a href="/" class="-mr-3 inline-flex min-h-12 items-center px-3 font-semibold text-blue underline underline-offset-4 hover:text-blue-deep">Back</a>
       </div>
     </header>
 
     <main class="mx-auto w-full max-w-5xl px-4 pt-6 pb-14 sm:px-6 lg:pt-10">
       <div class="prose-page max-w-2xl">
         <h1 class="font-display text-[clamp(2.5rem,9vw,4rem)] leading-[1.05] font-black tracking-[-0.03em]">Privacy</h1>
-        <p class="mt-3 text-lg">The short version: we collect what you type into the waitlist form, use it to tell you when your spot opens, and delete it if you ask.</p>
+        <section class="mt-5 rounded-2xl bg-ink p-5 text-white">
+          <p class="m-0 text-sm font-bold tracking-[.08em] text-marker uppercase">The short version</p>
+          <ul class="short mt-3">
+            <li>Waitlist: if you joined before launch, we keep what you typed into the form, to tell you Cramless is open.</li>
+            <li>Account: we keep your email and your practice answers. Nothing else.</li>
+            <li>No ads, no trackers, and we never sell your data.</li>
+            <li>Delete your account any time from <strong>Account</strong>, and it’s all gone right away.</li>
+          </ul>
+        </section>
 
-        <h2>What we collect</h2>
+        <h2>Without an account</h2>
+        <p>You can take the diagnostic without logging in. Your answers stay in your own browser and are not sent to us. The site sets no advertising cookies and has no trackers. It saves a few small notes in your own browser: your diagnostic answers until you log in, which link brought you here, and your login so you stay signed in.</p>
+
+        <h2>If you joined the waitlist</h2>
+        <p>The waitlist is closed. From people who joined it, we collected:</p>
         <ul>
           <li>Your email address.</li>
           <li>The date of your next exam.</li>
           <li>The subject, if you choose to add it.</li>
           <li>Which link brought you here, for example a specific video.</li>
         </ul>
-        <p>The page sets no cookies and has no trackers. It saves one small note in your own browser so the form does not ask you twice.</p>
+        <p>Your email is used to tell you that {{APP_NAME}} is open. The subject and the link help us understand who {{APP_NAME}} is for. Waitlist signups are stored by Netlify, the company that hosts this site, and kept until you have been told, or until you ask us to delete them, whichever comes first. To remove a waitlist signup, write to {{CONTACT_LINE}}.</p>
 
-        <h2>Why we collect it</h2>
-        <p>Your email is used to tell you when your spot opens. Your exam date decides the order: soonest exams first. The subject and the link help us understand who {{APP_NAME}} is for. We do not sell or share any of it, and we do not send newsletters.</p>
+        <h2>If you make an account</h2>
+        <p>We collect:</p>
+        <ul>
+          <li>Your email address, which is how you log in.</li>
+          <li>That you confirmed you are 13 or older, and when.</li>
+          <li>Your diagnostic and practice answers, whether they were right, and when you started and finished each session.</li>
+          <li>Your time zone, so your daily streak follows your own midnight.</li>
+          <li>Which link brought you here, for example a specific video, if the link said so.</li>
+        </ul>
+        <p>We don’t collect your name, school, location or phone number.</p>
+        <p>Your email is used only to send you login codes. Your answers show your progress and decide which units your daily sessions focus on. We also count how many students complete a session each week. That count is a number, not a list of names.</p>
+        <p>When you ask for a login code, Cloudflare Turnstile checks that the request comes from a person and not a bot, so nobody can flood inboxes with codes. To do that, Cloudflare looks at technical information about your browser and device. It doesn’t ask for your name or email.</p>
+        <p>Accounts and answers are stored by Supabase, our database provider. Only you can see your own answers; the database blocks other students from reading them. Netlify, Supabase and Cloudflare may keep data on servers outside your country.</p>
 
-        <h2>Where it is kept</h2>
-        <p>Signups are stored by Netlify, the company that hosts this site, on servers that may be outside your country.</p>
-
-        <h2>How long we keep it</h2>
-        <p>Until your spot has opened and you have been told, or until you ask us to delete it, whichever comes first.</p>
+        <h2>Deleting your account</h2>
+        <p>Open <strong>Account</strong> while logged in and tap <strong>Delete my account</strong>. After you confirm, your email, your diagnostic, every answer and every session are deleted straight away. This can’t be undone. We also clear your results from that browser.</p>
+        <p>Deleting your account does not remove a waitlist signup, which is stored separately. Write to {{CONTACT_LINE}} and we’ll remove that too.</p>
 
         <h2>Your choices</h2>
-        <p>You can ask to see, correct or delete what we hold about you at any time. Write to {{CONTACT_LINE}}.</p>
+        <p>To see or correct what we hold about you, or if anything goes wrong, write to {{CONTACT_LINE}}. We do not sell or share your data, and we do not send newsletters.</p>
 
         <h2>Age</h2>
-        <p>{{APP_NAME}} is for students aged 13 and older. If you are under 18, check with a parent or guardian before you join.</p>
+        <p>{{APP_NAME}} is for students aged 13 and older, and you must confirm you are 13 or older to make an account. If you are under 18, check with a parent or guardian before you join. If we learn that someone under 13 made an account, we delete it.</p>
 
         <h2>Who runs it</h2>
-        <p>{{APP_NAME}} is an independent project. You can reach the person behind it at {{CONTACT_LINE}}.</p>
+        <p>{{APP_NAME}} is an independent study tool made by one person. It is not affiliated with, or endorsed by, College Board or AP. You can reach us at {{CONTACT_LINE}}.</p>
       </div>
     </main>
   </body>

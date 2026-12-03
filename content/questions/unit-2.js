@@ -1,0 +1,215 @@
+// Unit 2: 1607–1754. See unit-1.js for how to review this file.
+
+export default [
+  {
+    id: 'u2-winthrop',
+    intro: 'John Winthrop, sermon to Puritan colonists sailing to Massachusetts Bay, 1630',
+    body: '“For we must consider that we shall be as a city upon a hill. The eyes of all people are upon us, so that if we shall deal falsely with our God in this work we have undertaken … we shall be made a story and a by-word through the world.”',
+    citation: 'John Winthrop, “A Model of Christian Charity” (1630)',
+    questions: [
+      {
+        id: 'u2-q01',
+        prompt: 'Winthrop’s sermon most clearly expresses the Puritan goal of',
+        choices: [
+          'making quick profits from tobacco exports',
+          'building a model religious community for others to follow',
+          'separating church membership from town government',
+          'welcoming settlers of all religious beliefs',
+        ],
+        answer: 'B',
+        explanation: 'Puritans saw their colony as an example of a godly society, a “city upon a hill.”',
+        diagnostic: true,
+      },
+      {
+        id: 'u2-q02',
+        prompt: 'Compared with the Chesapeake colonies, early New England was more likely to have',
+        choices: [
+          'large plantations and a mostly male population',
+          'families, towns and a mixed economy of farming, fishing and trade',
+          'an economy built around a single cash crop',
+          'a population made up mostly of indentured servants',
+        ],
+        answer: 'B',
+        explanation: 'New England settlers came mostly as families and built towns. The Chesapeake depended on tobacco and servant, then enslaved, labor.',
+      },
+      {
+        id: 'u2-q03',
+        prompt: 'Which person’s actions most directly challenged the religious authority Winthrop describes?',
+        choices: [
+          'Anne Hutchinson, who held religious meetings and questioned ministers',
+          'John Smith, who led the Jamestown settlement',
+          'William Penn, who founded Pennsylvania',
+          'Nathaniel Bacon, who led a rebellion in Virginia',
+        ],
+        answer: 'A',
+        explanation: 'Hutchinson was tried and banished from Massachusetts Bay in 1637 for challenging the authority of Puritan ministers.',
+      },
+    ],
+  },
+  {
+    id: 'u2-virginia-1662',
+    intro: 'Law passed by the Virginia General Assembly, 1662',
+    body: '“Whereas some doubts have arisen whether children got by any Englishman upon a negro woman should be slave or free, Be it therefore enacted and declared by this present grand assembly, that all children born in this country shall be held bond or free only according to the condition of the mother.”',
+    citation: 'Act XII, Laws of Virginia (1662), in William Waller Hening, The Statutes at Large (1823)',
+    questions: [
+      {
+        id: 'u2-q04',
+        prompt: 'The law most directly shows that by the 1660s, slavery in Virginia was becoming',
+        choices: [
+          'limited to people convicted of crimes',
+          'hereditary and tied to race',
+          'less important to the colony’s economy',
+          'the same as indentured servitude',
+        ],
+        answer: 'B',
+        explanation: 'Making a child’s status follow the mother meant children of enslaved women were born enslaved, so slavery passed down through generations.',
+      },
+      {
+        id: 'u2-q05',
+        prompt: 'The law broke with English tradition, in which a child’s status usually followed',
+        choices: ['the father', 'the local church', 'the colony’s governor', 'the child’s place of birth'],
+        answer: 'A',
+        explanation: 'Under English common law, status followed the father. Virginia reversed this so that enslavers kept the children of enslaved women.',
+      },
+      {
+        id: 'u2-q06',
+        prompt: 'Which development later in the 1600s sped up the shift from indentured servants to enslaved Africans in Virginia?',
+        choices: [
+          'The Great Awakening',
+          'Bacon’s Rebellion, which showed planters the risks of a large class of poor, armed former servants',
+          'The Salem witch trials',
+          'The Stono Rebellion',
+        ],
+        answer: 'B',
+        explanation: 'After Bacon’s Rebellion (1676), planters relied more on enslaved Africans, who could not become free landowners demanding land.',
+      },
+    ],
+  },
+  {
+    id: 'u2-bacon',
+    intro: 'Nathaniel Bacon, list of complaints against Virginia’s royal governor, William Berkeley, 1676',
+    body: '“For having protected, favored, and emboldened the Indians against his Majesty’s loyal subjects, never contriving, requiring, or appointing any due or proper means of satisfaction for their many invasions, robberies, and murders committed upon us.”',
+    citation: 'Nathaniel Bacon, “Declaration in the Name of the People” (1676)',
+    questions: [
+      {
+        id: 'u2-q07',
+        prompt: 'Bacon’s complaint reflects tension between',
+        choices: [
+          'Puritans and Quakers over religious freedom',
+          'frontier settlers wanting Native land and colonial leaders limiting conflict',
+          'Spanish and English colonists over trade routes',
+          'merchants and Parliament over taxes on tea',
+        ],
+        answer: 'B',
+        explanation: 'Landless and frontier colonists wanted to push onto Native land and were angry that Berkeley would not fight Native peoples.',
+      },
+      {
+        id: 'u2-q08',
+        prompt: 'Bacon’s Rebellion is best understood as evidence of',
+        choices: [
+          'growing class conflict between poor colonists and wealthy planters',
+          'colonial resistance to the Stamp Act',
+          'Native peoples uniting against all European settlers',
+          'religious revival spreading through the colonies',
+        ],
+        answer: 'A',
+        explanation: 'Former servants and poor farmers joined Bacon against the governor and the planter elite who controlled the best land.',
+      },
+    ],
+  },
+  {
+    id: 'u2-mittelberger',
+    intro: 'Gottlieb Mittelberger, German immigrant, describing the voyage to Pennsylvania, 1750',
+    body: '“During the voyage there is on board these ships terrible misery, stench, fumes, horror, vomiting, many kinds of sea-sickness, fever, dysentery, headache, heat, constipation, boils, scurvy, cancer, mouth-rot, and the like.” Mittelberger adds that passengers who could not pay their fare were sold on arrival to serve for several years.',
+    citation: 'Gottlieb Mittelberger, Journey to Pennsylvania (1756), translated by Carl Theo. Eben (1898)',
+    questions: [
+      {
+        id: 'u2-q09',
+        prompt: 'The passengers Mittelberger says were sold on arrival were most likely',
+        choices: [
+          'enslaved Africans',
+          'indentured servants working off the cost of their passage',
+          'prisoners of war from the Seven Years’ War',
+          'Native Americans captured in conflicts',
+        ],
+        answer: 'B',
+        explanation: 'Many Europeans paid for passage by agreeing to work for a set number of years as indentured servants.',
+      },
+      {
+        id: 'u2-q10',
+        prompt: 'The account is most useful as evidence of',
+        choices: [
+          'the religious diversity of New England',
+          'the growing number of non-English Europeans in the middle colonies',
+          'the decline of immigration to the colonies after 1700',
+          'Parliament’s efforts to limit colonial trade',
+        ],
+        answer: 'B',
+        explanation: 'Pennsylvania and the middle colonies drew Germans, Scots-Irish, Dutch and others, making them the most diverse region.',
+      },
+      {
+        id: 'u2-q11',
+        prompt: 'Pennsylvania attracted settlers like Mittelberger in part because its founder, William Penn,',
+        choices: [
+          'required all settlers to join the Church of England',
+          'promised religious toleration and fertile land',
+          'banned trade with other colonies',
+          'gave each settler an enslaved worker',
+        ],
+        answer: 'B',
+        explanation: 'Penn, a Quaker, offered religious freedom and good farmland, which drew settlers from many parts of Europe.',
+      },
+    ],
+  },
+  {
+    id: 'u2-edwards',
+    intro: 'Jonathan Edwards, sermon in Enfield, Connecticut, 1741',
+    body: '“The God that holds you over the pit of hell, much as one holds a spider, or some loathsome insect over the fire, abhors you, and is dreadfully provoked.”',
+    citation: 'Jonathan Edwards, “Sinners in the Hands of an Angry God” (1741)',
+    questions: [
+      {
+        id: 'u2-q12',
+        prompt: 'The sermon is most closely associated with which movement?',
+        choices: ['The Enlightenment', 'The First Great Awakening', 'The Second Great Awakening', 'The Social Gospel'],
+        answer: 'B',
+        explanation: 'Edwards and George Whitefield were leading preachers of the First Great Awakening in the 1730s and 1740s.',
+      },
+      {
+        id: 'u2-q13',
+        prompt: 'A major effect of the movement associated with Edwards was that it',
+        choices: [
+          'strengthened the authority of established churches',
+          'encouraged colonists to question traditional authority and split churches into new groups',
+          'ended religious differences between the colonies',
+          'led colonists to reject Christianity in favor of reason',
+        ],
+        answer: 'B',
+        explanation: 'Revivals divided congregations into “New Lights” and “Old Lights” and taught colonists they could challenge established ministers.',
+      },
+      {
+        id: 'u2-q14',
+        prompt: 'Which idea was promoted by the Enlightenment, a movement that developed in the colonies at the same time?',
+        choices: [
+          'Human reason can be used to understand and improve society',
+          'Kings rule by divine right and cannot be questioned',
+          'Only the clergy can interpret religious truth',
+          'Trade should be controlled entirely by the mother country',
+        ],
+        answer: 'A',
+        explanation: 'Enlightenment thinkers such as John Locke stressed reason and natural rights, ideas later used to justify independence.',
+      },
+      {
+        id: 'u2-q15',
+        prompt: 'British policy toward its American colonies before 1754 is often called “salutary neglect” because Britain',
+        choices: [
+          'strictly enforced every trade law',
+          'loosely enforced trade laws, letting colonies develop self-government',
+          'refused to defend the colonies in wars',
+          'banned colonial assemblies',
+        ],
+        answer: 'B',
+        explanation: 'Britain enforced the Navigation Acts loosely, and colonial assemblies grew used to governing themselves.',
+      },
+    ],
+  },
+]

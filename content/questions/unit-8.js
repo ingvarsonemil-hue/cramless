@@ -1,0 +1,185 @@
+// Unit 8: 1945–1980. See unit-1.js for how to review this file.
+
+export default [
+  {
+    id: 'u8-truman-doctrine',
+    intro: 'President Harry Truman, address to Congress asking for aid to Greece and Turkey, March 1947',
+    body: '“I believe that it must be the policy of the United States to support free peoples who are resisting attempted subjugation by armed minorities or by outside pressures.”',
+    citation: 'Harry S. Truman, address to a joint session of Congress (1947)',
+    questions: [
+      {
+        id: 'u8-q01',
+        prompt: 'The policy Truman describes is best known as',
+        choices: ['containment', 'isolationism', 'détente', 'the Good Neighbor Policy'],
+        answer: 'A',
+        explanation: 'Containment aimed to stop the spread of communism and shaped U.S. foreign policy through the Cold War.',
+        diagnostic: true,
+      },
+      {
+        id: 'u8-q02',
+        prompt: 'Which program applied the same policy by giving billions of dollars to rebuild Western Europe?',
+        choices: ['The Marshall Plan', 'The New Deal', 'The Great Society', 'The Lend-Lease Act'],
+        answer: 'A',
+        explanation: 'The Marshall Plan (1948) aimed to rebuild Europe’s economies so communism would have less appeal.',
+      },
+      {
+        id: 'u8-q03',
+        prompt: 'At home, fear of communism in the late 1940s and 1950s led to',
+        choices: [
+          'investigations of suspected communists, such as those led by Senator Joseph McCarthy',
+          'cuts to defense spending',
+          'the end of the FBI',
+          'a decline in loyalty oaths',
+        ],
+        answer: 'A',
+        explanation: 'The Second Red Scare brought loyalty programs, the House Un-American Activities Committee and McCarthy’s accusations.',
+      },
+    ],
+  },
+  {
+    id: 'u8-brown',
+    intro: 'Chief Justice Earl Warren, opinion of the Supreme Court, 1954',
+    body: '“We conclude that in the field of public education the doctrine of ‘separate but equal’ has no place. Separate educational facilities are inherently unequal.”',
+    citation: 'Brown v. Board of Education of Topeka, 347 U.S. 483 (1954)',
+    questions: [
+      {
+        id: 'u8-q04',
+        prompt: 'The decision overturned the principle established in',
+        choices: ['Plessy v. Ferguson', 'Marbury v. Madison', 'Dred Scott v. Sandford', 'Roe v. Wade'],
+        answer: 'A',
+        explanation: 'Plessy (1896) had allowed “separate but equal” facilities.',
+      },
+      {
+        id: 'u8-q05',
+        prompt: 'The case was brought as part of a legal strategy led by',
+        choices: ['the NAACP', 'the Ku Klux Klan', 'the American Federation of Labor', 'the Republican National Committee'],
+        answer: 'A',
+        explanation: 'Thurgood Marshall and NAACP lawyers spent years challenging segregation in court.',
+      },
+      {
+        id: 'u8-q06',
+        prompt: 'In 1957, President Eisenhower sent federal troops to Little Rock, Arkansas, in order to',
+        choices: [
+          'enforce the integration of Central High School',
+          'stop a labor strike',
+          'end a bus boycott',
+          'protect a voting rights march',
+        ],
+        answer: 'A',
+        explanation: 'Arkansas’s governor used the National Guard to block nine Black students. Eisenhower sent the 101st Airborne to enforce the court order.',
+      },
+    ],
+  },
+  {
+    id: 'u8-eisenhower-farewell',
+    intro: 'President Dwight D. Eisenhower, farewell address, January 1961',
+    body: '“In the councils of government, we must guard against the acquisition of unwarranted influence, whether sought or unsought, by the military-industrial complex.”',
+    citation: 'Dwight D. Eisenhower, Farewell Address (1961)',
+    questions: [
+      {
+        id: 'u8-q07',
+        prompt: 'Eisenhower’s warning was a response to',
+        choices: [
+          'the growth of a permanent, large defense industry during the Cold War',
+          'the end of the draft',
+          'cuts in military spending after World War II',
+          'the collapse of the Soviet Union',
+        ],
+        answer: 'A',
+        explanation: 'The Cold War arms race created a large, lasting partnership between the military and private defense companies.',
+      },
+      {
+        id: 'u8-q08',
+        prompt: 'Which 1950s development also expanded federal spending tied to national defense?',
+        choices: [
+          'The Interstate Highway Act and the National Defense Education Act',
+          'The Social Security Act',
+          'The Wagner Act',
+          'The Homestead Act',
+        ],
+        answer: 'A',
+        explanation: 'Highways were justified partly for defense, and after Sputnik (1957) Congress funded science and math education.',
+      },
+    ],
+  },
+  {
+    id: 'u8-tonkin',
+    intro: 'Joint resolution passed by Congress, August 1964',
+    body: '“The Congress approves and supports the determination of the President, as Commander in Chief, to take all necessary measures to repel any armed attack against the forces of the United States and to prevent further aggression.”',
+    citation: 'Gulf of Tonkin Resolution (1964)',
+    questions: [
+      {
+        id: 'u8-q09',
+        prompt: 'The resolution allowed President Lyndon Johnson to',
+        choices: [
+          'greatly expand U.S. military involvement in Vietnam without a declaration of war',
+          'withdraw all troops from Vietnam',
+          'end the draft',
+          'sign a peace treaty with North Vietnam',
+        ],
+        answer: 'A',
+        explanation: 'Johnson used the resolution to send hundreds of thousands of troops to Vietnam.',
+      },
+      {
+        id: 'u8-q10',
+        prompt: 'Congress later tried to limit presidential power to wage war by passing',
+        choices: ['the War Powers Resolution of 1973', 'the Neutrality Acts', 'the National Security Act of 1947', 'the Platt Amendment'],
+        answer: 'A',
+        explanation: 'The War Powers Resolution requires the president to notify Congress and limits how long troops can be deployed without approval.',
+      },
+      {
+        id: 'u8-q11',
+        prompt: 'Which event in 1968 did the most to turn public opinion against the Vietnam War?',
+        choices: ['The Tet Offensive', 'The Bay of Pigs invasion', 'The Berlin Airlift', 'The Cuban Missile Crisis'],
+        answer: 'A',
+        explanation: 'The Tet Offensive contradicted official claims that the war was nearly won.',
+      },
+    ],
+  },
+  {
+    id: 'u8-great-society',
+    intro: 'President Lyndon Johnson, speech at the University of Michigan, May 1964',
+    body: '“For in your time we have the opportunity to move not only toward the rich society and the powerful society, but upward to the Great Society. The Great Society rests on abundance and liberty for all. It demands an end to poverty and racial injustice.”',
+    citation: 'Lyndon B. Johnson, “Great Society” speech (1964)',
+    questions: [
+      {
+        id: 'u8-q12',
+        prompt: 'Which programs were created as part of Johnson’s Great Society?',
+        choices: ['Medicare and Medicaid', 'Social Security and the WPA', 'The Marshall Plan and NATO', 'The Federal Reserve and the FTC'],
+        answer: 'A',
+        explanation: 'Medicare and Medicaid (1965) were part of Johnson’s “War on Poverty.”',
+      },
+      {
+        id: 'u8-q13',
+        prompt: 'Which law, signed by Johnson, banned discrimination in public places and employment?',
+        choices: ['The Civil Rights Act of 1964', 'The Voting Rights Act of 1965', 'The Civil Rights Act of 1875', 'The Taft-Hartley Act'],
+        answer: 'A',
+        explanation: 'The Civil Rights Act of 1964 outlawed segregation in public accommodations and job discrimination.',
+      },
+      {
+        id: 'u8-q14',
+        prompt: 'The Immigration and Nationality Act of 1965, also passed in Johnson’s presidency,',
+        choices: [
+          'ended the national-origin quotas set in the 1920s',
+          'banned immigration from Asia',
+          'created the quota system',
+          'ended all immigration to the United States',
+        ],
+        answer: 'A',
+        explanation: 'The 1965 act opened the door to large-scale immigration from Asia and Latin America.',
+      },
+      {
+        id: 'u8-q15',
+        prompt: 'By the late 1960s, growing opposition to Great Society programs and the Vietnam War contributed to',
+        choices: [
+          'the election of Richard Nixon in 1968 and the rise of a conservative movement',
+          'the end of the Republican Party',
+          'a decline in protest movements',
+          'unanimous support for expanding federal programs',
+        ],
+        answer: 'A',
+        explanation: 'Nixon won in 1968 by appealing to voters tired of protest, unrest and federal spending. In 1969 he called them the “silent majority.”',
+      },
+    ],
+  },
+]

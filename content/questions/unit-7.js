@@ -1,0 +1,221 @@
+// Unit 7: 1890–1945. See unit-1.js for how to review this file.
+
+export default [
+  {
+    id: 'u7-anti-imperialist',
+    intro: 'Platform of the American Anti-Imperialist League, 1899',
+    body: '“We hold that the policy known as imperialism is hostile to liberty and tends toward militarism, an evil from which it has been our glory to be free.”',
+    citation: 'Platform of the American Anti-Imperialist League (1899)',
+    questions: [
+      {
+        id: 'u7-q01',
+        prompt: 'The league was formed mainly to oppose',
+        choices: [
+          'the U.S. annexation of the Philippines after the Spanish-American War',
+          'U.S. entry into World War I',
+          'the purchase of Alaska',
+          'the building of the Panama Canal',
+        ],
+        answer: 'A',
+        explanation: 'Members such as Mark Twain argued that ruling the Philippines betrayed American ideals of self-government.',
+      },
+      {
+        id: 'u7-q02',
+        prompt: 'Supporters of overseas expansion in the 1890s argued that the United States needed',
+        choices: [
+          'new markets, naval bases and coaling stations',
+          'to stay out of all foreign affairs',
+          'to give up its navy',
+          'to end trade with Asia',
+        ],
+        answer: 'A',
+        explanation: 'Writers like Alfred Thayer Mahan argued that sea power and overseas markets were key to national strength.',
+        diagnostic: true,
+      },
+    ],
+  },
+  {
+    id: 'u7-jungle',
+    intro: 'Upton Sinclair, novel about Chicago’s meatpacking plants, 1906',
+    body: '“There would be meat that had tumbled out on the floor, in the dirt and sawdust, where the workers had tramped and spit uncounted billions of consumption germs.”',
+    citation: 'Upton Sinclair, The Jungle (1906)',
+    questions: [
+      {
+        id: 'u7-q03',
+        prompt: 'Sinclair is best described as a muckraker, a writer who',
+        choices: [
+          'exposed corruption and social problems to push for reform',
+          'defended big business',
+          'wrote government propaganda',
+          'opposed all immigration',
+        ],
+        answer: 'A',
+        explanation: 'Muckrakers like Sinclair, Ida Tarbell and Jacob Riis gave Progressive reform much of its energy.',
+      },
+      {
+        id: 'u7-q04',
+        prompt: 'Public reaction to The Jungle most directly led to',
+        choices: [
+          'the Meat Inspection Act and the Pure Food and Drug Act of 1906',
+          'the Sherman Antitrust Act',
+          'the creation of the Federal Reserve',
+          'the Nineteenth Amendment',
+        ],
+        answer: 'A',
+        explanation: 'Theodore Roosevelt signed both laws in 1906 after the book caused an uproar over food safety.',
+      },
+      {
+        id: 'u7-q05',
+        prompt: 'Progressive reformers generally believed that',
+        choices: [
+          'government should act to fix problems caused by industrialization',
+          'government should stay out of the economy completely',
+          'cities should be abandoned',
+          'only private charity should help the poor',
+        ],
+        answer: 'A',
+        explanation: 'Progressives used laws, regulation and expert-led government to address unsafe work, corruption and monopolies.',
+      },
+    ],
+  },
+  {
+    id: 'u7-fourteen-points',
+    intro: 'President Woodrow Wilson, address to Congress, January 1918',
+    body: '“A general association of nations must be formed under specific covenants for the purpose of affording mutual guarantees of political independence and territorial integrity to great and small states alike.”',
+    citation: 'Woodrow Wilson, Fourteen Points address (1918)',
+    questions: [
+      {
+        id: 'u7-q06',
+        prompt: 'Wilson’s proposal led to the creation of',
+        choices: ['the League of Nations', 'the United Nations', 'NATO', 'the Warsaw Pact'],
+        answer: 'A',
+        explanation: 'The League of Nations was written into the Treaty of Versailles in 1919.',
+      },
+      {
+        id: 'u7-q07',
+        prompt: 'The U.S. Senate rejected the Treaty of Versailles mainly because senators feared that',
+        choices: [
+          'joining the League could pull the United States into future wars without Congress’s approval',
+          'the treaty was too easy on Germany',
+          'the treaty gave the U.S. too many colonies',
+          'the League would ban American trade',
+        ],
+        answer: 'A',
+        explanation: 'Senators led by Henry Cabot Lodge objected to Article X, which they said threatened Congress’s war powers.',
+      },
+      {
+        id: 'u7-q08',
+        prompt: 'During World War I, the federal government limited dissent through',
+        choices: [
+          'the Espionage and Sedition Acts',
+          'the Alien and Sedition Acts',
+          'the Patriot Act',
+          'the Smith-Mundt Act',
+        ],
+        answer: 'A',
+        explanation: 'In Schenck v. United States (1919), the Supreme Court upheld the Espionage Act, describing a “clear and present danger” test.',
+      },
+    ],
+  },
+  {
+    id: 'u7-fdr',
+    intro: 'President Franklin D. Roosevelt, first inaugural address, March 1933',
+    body: '“So, first of all, let me assert my firm belief that the only thing we have to fear is fear itself. … This Nation asks for action, and action now.”',
+    citation: 'Franklin D. Roosevelt, First Inaugural Address (1933)',
+    questions: [
+      {
+        id: 'u7-q09',
+        prompt: 'Roosevelt’s call for “action now” led most directly to',
+        choices: [
+          'a burst of New Deal laws, such as banking reform and federal work programs',
+          'the immediate end of the Great Depression',
+          'U.S. entry into World War II',
+          'cuts to all federal spending',
+        ],
+        answer: 'A',
+        explanation: 'In his first hundred days, Congress passed many New Deal laws, including the Emergency Banking Act and the Civilian Conservation Corps.',
+        diagnostic: true,
+      },
+      {
+        id: 'u7-q10',
+        prompt: 'The New Deal’s most lasting change was',
+        choices: [
+          'a larger federal role in the economy and in social welfare, such as Social Security',
+          'the end of the two-party system',
+          'government ownership of most industries',
+          'the end of labor unions',
+        ],
+        answer: 'A',
+        explanation: 'Programs like Social Security (1935) made the federal government responsible for a basic safety net.',
+      },
+      {
+        id: 'u7-q11',
+        prompt: 'Which factor most contributed to the start of the Great Depression?',
+        choices: [
+          'Speculation, overproduction and the stock market crash of 1929',
+          'The Dust Bowl alone',
+          'The Neutrality Acts',
+          'The end of World War II',
+        ],
+        answer: 'A',
+        explanation: 'Risky buying on credit, uneven wealth, weak banks and overproduction all set up the collapse.',
+      },
+    ],
+  },
+  {
+    id: 'u7-eo-9066',
+    intro: 'Executive Order 9066, signed by President Franklin D. Roosevelt, February 1942',
+    body: '“Whereas the successful prosecution of the war requires every possible protection against espionage and against sabotage to national-defense material, national-defense premises, and national-defense utilities …”',
+    citation: 'Executive Order 9066 (1942)',
+    questions: [
+      {
+        id: 'u7-q12',
+        prompt: 'The order was used to',
+        choices: [
+          'force more than 100,000 Japanese Americans into incarceration camps',
+          'end segregation in the armed forces',
+          'draft women into the military',
+          'ban all immigration during the war',
+        ],
+        answer: 'A',
+        explanation: 'About 120,000 people of Japanese ancestry, most of them U.S. citizens, were removed from the West Coast.',
+      },
+      {
+        id: 'u7-q13',
+        prompt: 'In Korematsu v. United States (1944), the Supreme Court',
+        choices: [
+          'upheld the removal as a wartime necessity',
+          'ruled the order unconstitutional',
+          'ordered payments to those removed',
+          'declined to hear the case',
+        ],
+        answer: 'A',
+        explanation: 'The Court upheld the order. Congress apologized and paid reparations in the Civil Liberties Act of 1988.',
+      },
+      {
+        id: 'u7-q14',
+        prompt: 'During World War II, the war effort also led to',
+        choices: [
+          'millions of women and African Americans taking industrial jobs',
+          'a sharp rise in unemployment',
+          'the end of federal economic planning',
+          'a decline in migration to Western cities',
+        ],
+        answer: 'A',
+        explanation: 'Wartime production drew women (“Rosie the Riveter”) and African Americans, many moving north and west, into factory jobs.',
+      },
+      {
+        id: 'u7-q15',
+        prompt: 'In the 1920s, Congress responded to nativist pressure by',
+        choices: [
+          'setting national-origin quotas that sharply limited immigration from southern and eastern Europe',
+          'opening the country to unlimited immigration',
+          'ending the Chinese Exclusion Act',
+          'granting citizenship to all immigrants',
+        ],
+        answer: 'A',
+        explanation: 'The Immigration Act of 1924 set quotas based on the 1890 census and banned most immigration from Asia.',
+      },
+    ],
+  },
+]
