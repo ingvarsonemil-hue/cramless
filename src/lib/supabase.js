@@ -9,6 +9,10 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export const supabaseConfigured = Boolean(url && anonKey)
 
+// What the email link put after the # (a login, or an error such as an
+// expired link). Read before Supabase clears it from the address bar.
+export const initialAuthHash = typeof window === 'undefined' ? '' : window.location.hash
+
 export const supabase = supabaseConfigured
   ? createClient(url, anonKey, {
       auth: {

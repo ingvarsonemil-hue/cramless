@@ -5,6 +5,12 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Server-side code. netlify/functions/delete-account.mjs reads
+# SUPABASE_SERVICE_ROLE_KEY from the Netlify environment (never VITE_).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 # The Content-Security-Policy is not here: the build writes it to dist/_headers
 # (see vite.config.js) so it can allow this site's Supabase project.
 [[headers]]

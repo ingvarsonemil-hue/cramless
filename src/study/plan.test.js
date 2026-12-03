@@ -74,3 +74,24 @@ test('a brand new student gets a full session', () => {
   const { questions: picked } = pickDailyQuestions({ units, questions, history: [], random: seeded(3) })
   assert.equal(picked.length, DAILY_QUESTIONS)
 })
+
+test('code box accepts pasted codes with or without a space', async () => {
+  const { normalizeCode, formatCode } = await import('./plan.js')
+  assert.equal(normalizeCode('123456'), '123456')
+  assert.equal(normalizeCode('123 456'), '123456')
+  assert.equal(normalizeCode(' 123-456 '), '123456')
+  assert.equal(normalizeCode('Your Cramless code: 481 275'), '481275')
+  assert.equal(normalizeCode('1234567'), '123456')
+  assert.equal(formatCode('481275'), '481 275')
+  assert.equal(formatCode('48'), '48')
+})
+
+test('unit coverage counts seen questions by their latest answer', async () => {
+  const { unitCoverage } = await import('./plan.js')
+  const history = [
+    answer(5, false, 0, '2026-12-02T00:00:00Z'),
+    answer(5, true, 0, '2026-11-01T00:00:00Z'),
+    answer(5, true, 1),
+  ]
+  assert.deepEqual(unitCoverage(questions, history, 5), { total: 15, seen: 2, lastRight: 1, lastWrong: 1 })
+})

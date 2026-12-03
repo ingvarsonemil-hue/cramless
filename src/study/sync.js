@@ -5,7 +5,7 @@ let syncing = null
 
 // result: { startedAt, completedAt, answers: [{ questionId, chosenIndex }] }
 export const saveDiagnosticToAccount = async (result) => {
-  const sessionId = await startSession('diagnostic', result.startedAt)
+  const sessionId = await startSession('diagnostic', { startedAt: result.startedAt })
   for (const a of result.answers) await recordAnswer(sessionId, a.questionId, a.chosenIndex)
   await completeSession(sessionId, result.completedAt)
 }

@@ -17,7 +17,8 @@ Do these steps once, in this order.
 
 1. Create a project at supabase.com.
 2. Open the SQL editor and run all of `supabase/migrations/20261202000000_study_loop.sql`. It creates the tables, Row Level Security policies, grading triggers and admin functions.
-3. In the SQL editor, run all of `supabase/seed.sql`. This loads the 135 questions. Run it again whenever the questions change.
+3. Then run all of `supabase/migrations/20261203000000_weekly_actives_and_resume.sql`. It adds session resume and the weekly-actives numbers. It is safe to run twice.
+4. In the SQL editor, run all of `supabase/seed.sql`. This loads the 135 questions. Run it again whenever the questions change.
 
 If you use the Supabase CLI instead: `supabase link`, then `supabase db push`, then run `seed.sql` in the SQL editor.
 
@@ -25,8 +26,8 @@ If you use the Supabase CLI instead: `supabase link`, then `supabase db push`, t
 
 In Supabase, go to Authentication:
 
-- **URL Configuration**: set Site URL to `https://trycramless.netlify.app`. Add `https://trycramless.netlify.app/**` and `http://localhost:5173/**` to Redirect URLs.
-- **Email Templates**: edit both "Magic Link" and "Confirm signup" so the email shows the code as well as the link. Students who open Cramless inside TikTok or Instagram should type the code, because a tapped link opens in a different browser that does not have their diagnostic.
+- **URL Configuration**: set Site URL to `https://trycramless.com`. Add `https://trycramless.com/**` and `http://localhost:5173/**` to Redirect URLs.
+- **Email Templates**: edit both "Magic Link" and "Confirm signup" so the email shows the 6-digit code as well as the link. The subject can be `Your Cramless code: {{ .Token }}`. Students who open Cramless inside TikTok or Instagram should type the code, because a tapped link opens in a different browser that does not have their diagnostic.
 
   ```html
   <h2>Your Cramless login</h2>
@@ -34,7 +35,8 @@ In Supabase, go to Authentication:
   <p>Or tap this link: <a href="{{ .ConfirmationURL }}">Log in to Cramless</a></p>
   ```
 
-- **SMTP Settings**: Supabase's built-in email is only for testing. It is heavily rate-limited and may only deliver to your own team's addresses. Before real students sign up, connect your own email provider (for example Resend or Postmark) under custom SMTP.
+- **SMTP Settings**: use custom SMTP (Resend, sending from hello@trycramless.com). Supabase's built-in email is only for testing.
+- **Email OTP length**: keep it at 6 digits. The code box expects 6.
 
 ### 3. Connect the site
 
@@ -43,11 +45,16 @@ Under Project Settings > API, copy the Project URL and the **anon** (or **publis
 - Locally: copy `.env.example` to `.env.local` and fill in both values.
 - On Netlify: go to Site configuration > Environment variables, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then redeploy.
 
+Account deletion runs in a Netlify Function (`netlify/functions/delete-account.mjs`) that needs two more variables, set only in Netlify (Site configuration > Environment variables), never in `.env.local` files that get committed and never with a `VITE_` prefix:
+
+- `SUPABASE_URL`: the same Project URL.
+- `SUPABASE_SERVICE_ROLE_KEY`: the service role (or secret) key. It never reaches the browser. The function checks the student's login token and deletes only that user; their profile, sessions and answers are removed with them.
+
 The build adds your Supabase URL to the Content-Security-Policy automatically. It stops with an error if a key looks like a service role or secret key. If the variables are missing, the landing page still builds and the study app says it isn't connected.
 
 ### 4. Make yourself an admin
 
-Log in once on the site with your email, then run this in the SQL editor:
+Log in once on the site with your email, then run this in the SQL editor. Only emails in `public.admins` can load `/admin`: the database functions behind it refuse everyone else, and the page shows a 404.
 
 ```sql
 insert into public.admins (email) values ('you@example.com');
@@ -57,27 +64,26 @@ Then open `/admin`.
 
 ## Weekly active students
 
-A student is active in a week if they completed at least one session in it: either a daily session or a saved diagnostic. Weeks start Monday, in UTC.
+A student is active in a week if they completed at least one **daily session** in it. Weeks run Monday 12:00 a.m. to Sunday 11:59 p.m. in America/New_York. The goal is 300.
 
-- On the site: `/admin` shows the last 26 weeks and the rolling count for the last 7 days.
+- Students who only finished the diagnostic that week are shown separately as "Diag. only" and are never counted as active.
+- "Weeks in a row at 300+" counts finished weeks back from last week. The current week adds 1 once it has already reached 300.
+- On the site: `/admin` shows the last 12 weeks, the rolling last 7 days and the streak of weeks at 300+.
 - In the Supabase SQL editor:
 
   ```sql
-  select * from public.weekly_actives;
-
-  -- Students active in the last 7 days, right now:
-  select count(distinct user_id) from public.study_sessions
-  where completed_at >= now() - interval '7 days';
+  select * from public.weekly_actives order by week_start desc;
   ```
 
-`daily_session_students` counts only students who did a daily session that week, not just the diagnostic.
+Students' own streaks and "today" use the time zone of their phone.
 
 ## Security model
 
 - Every table has Row Level Security enabled. Students can only read their own profile, sessions and answers.
 - Questions are public, because the diagnostic works without login. That includes the answer key, so a determined student could look up answers. They would only be fooling themselves.
 - The database grades every answer and counts every score. The browser can't mark an answer correct or change a score.
-- `admins` and the `weekly_actives` view can't be read from the browser. The admin page goes through `admin_weekly_actives()`, which first checks that the caller's confirmed email is in `admins`.
+- `admins` and the `weekly_actives` view can't be read from the browser. The admin page goes through `admin_summary()` and `admin_weekly_actives()`, which first check that the caller's confirmed email is in `admins`.
+- Only the anon key is in the frontend. The service role key lives only in Netlify's environment variables, used by the delete-account function.
 
 ## Questions
 
@@ -97,11 +103,11 @@ Students see the answer choices in a shuffled order. Quoted sources come from pu
 npm test
 ```
 
-This runs the question-picking tests (weakest-unit ranking, the 60/40 split, preferring unseen questions).
+This runs the question-picking and streak tests (weakest-unit ranking, the 60/40 split, preferring unseen questions, pasted codes, streaks across time zones).
 
 ## Before you deploy
 
-Set `CONTACT_EMAIL` in `src/config.js`. It is shown on the privacy page and in the footer, and `npm run build` fails while it is empty. For a local build without it, run `ALLOW_PLACEHOLDER=1 npm run build`.
+`CONTACT_EMAIL` in `src/config.js` is hello@trycramless.com. It is shown on the privacy page, the footer, the account page and the error screens.
 
 If the site address changes, update `SITE_URL` in the same file so share previews point at the right place.
 
@@ -130,7 +136,7 @@ Netlify Forms cannot block duplicate emails. The localStorage flag only stops re
 
 ## Track videos
 
-Give each video its own link, such as `https://your-site.netlify.app/?src=tt1`. The `src` value is saved as `source`. Links with no `src` are saved as `direct`.
+Give each video its own link, such as `https://trycramless.com/?src=tt1`. The `src` value is saved as `source`. Links with no `src` are saved as `direct`.
 
 ## Rename the app
 

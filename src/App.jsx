@@ -132,6 +132,7 @@ export default function App() {
             {CONTACT_EMAIL}
           </a>
         )}
+        <span className="inline-flex min-h-11 items-center sm:min-h-0">Not affiliated with College Board or AP.</span>
       </footer>
     </>
   )

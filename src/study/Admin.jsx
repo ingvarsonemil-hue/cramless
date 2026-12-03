@@ -1,69 +1,129 @@
 import { useEffect, useState } from 'react'
-import { adminWeeklyActives } from './api.js'
-import { ErrorNote, H1, H2, Loading } from './ui.jsx'
+import { supabase } from '../lib/supabase.js'
+import { loadAdmin } from './api.js'
+import { ErrorScreen, Loading, navigate, NotFound } from './ui.jsx'
 
+// Weeks are Monday dates in America/New_York, sent as plain dates.
 const formatWeek = (iso) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
+// Board 25. Plain on purpose. The numbers come from database functions that
+// refuse anyone not listed in public.admins, so hiding this page is not what
+// protects the data.
 export default function Admin() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
 
   const load = () => {
     setError(null)
-    adminWeeklyActives().then(setData, setError)
+    loadAdmin().then(setData, setError)
   }
   useEffect(load, [])
 
   if (error) {
-    if (error.code === '42501' || /not authorized/i.test(error.message ?? '')) {
-      return (
-        <div>
-          <h1 className={H1}>Not available</h1>
-          <p className="mt-3">This page is only for admins. Ask the owner to add your email to the admins table.</p>
-        </div>
-      )
-    }
-    return <ErrorNote error={error} onRetry={load} />
+    // Not an admin: show the same page as any unknown address.
+    if (error.code === '42501' || /not authorized/i.test(error.message ?? '')) return <NotFound />
+    return <ErrorScreen error={error} onRetry={load} />
   }
   if (!data) return <Loading />
 
-  return (
-    <div>
-      <p className="font-semibold text-muted">Admin</p>
-      <h1 className={`${H1} mt-1`}>{data.last7} weekly active</h1>
-      <p className="mt-2 text-muted">Students who completed at least one session in the last 7 days.</p>
+  const { summary, weeks } = data
+  const pct = Math.min(100, Math.round((summary.last_7_days / summary.goal) * 100))
 
-      <section className="mt-8">
-        <h2 className={H2}>By week</h2>
-        <p className="mt-1 text-sm text-muted">Weeks start Monday (UTC). Active means at least one completed session that week.</p>
-        {data.weeks.length === 0 ? (
-          <p className="mt-3">No completed sessions yet.</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto rounded-xl border-[1.5px] border-ink/20 bg-white">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-ink/20">
-                <tr>
-                  <th scope="col" className="px-3 py-2">Week of</th>
-                  <th scope="col" className="px-3 py-2 text-right">Active</th>
-                  <th scope="col" className="px-3 py-2 text-right">Did a daily</th>
-                  <th scope="col" className="px-3 py-2 text-right">Sessions</th>
+  return (
+    <div className="min-h-svh bg-white">
+      <header className="border-b border-ink/20">
+        <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
+          <span className="font-display text-[22px] font-black">
+            Cramless <span className="font-sans text-sm font-semibold text-muted">admin</span>
+          </span>
+          <button
+            type="button"
+            onClick={async () => {
+              await supabase.auth.signOut()
+              navigate('/login')
+            }}
+            className="-mr-3 min-h-12 min-w-16 cursor-pointer border-0 bg-transparent px-3 font-semibold text-blue"
+          >
+            Log out
+          </button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-xl px-4 pt-5 pb-8">
+        <h1 className="text-2xl font-bold">Weekly actives</h1>
+        <p className="mt-1 text-sm leading-[1.45] text-muted">
+          Students who completed at least one daily session. Diagnostic-only visitors are not counted.
+        </p>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <section className="rounded-xl border-[1.5px] border-ink/15 px-4 py-3.5">
+            <p className="text-sm text-muted">Last 7 days</p>
+            <p className="mt-0.5 text-[40px] leading-tight font-bold tabular-nums">
+              {summary.last_7_days} <span className="text-lg font-semibold text-muted">of {summary.goal} goal</span>
+            </p>
+            <div
+              className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-ink/10"
+              role="progressbar"
+              aria-valuenow={summary.last_7_days}
+              aria-valuemin={0}
+              aria-valuemax={summary.goal}
+              aria-label={`${summary.last_7_days} of ${summary.goal} weekly actives`}
+            >
+              <div className="h-full bg-blue" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="mt-2 text-sm text-muted">Rolling 7 days, ending now. This week so far: {summary.this_week}.</p>
+          </section>
+          <section className="rounded-xl border-[1.5px] border-ink/15 px-4 py-3.5">
+            <p className="text-sm text-muted">Weeks in a row at {summary.goal}+</p>
+            <p className="mt-0.5 text-[40px] leading-tight font-bold tabular-nums">{summary.weeks_in_a_row_at_goal}</p>
+            <p className="mt-2 text-sm leading-[1.45] text-muted">
+              Finished weeks, counting back from last week. This week counts once it reaches {summary.goal}.
+            </p>
+          </section>
+        </div>
+
+        <h2 className="mt-6 mb-1.5 text-[17px] font-bold">By week</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-[15px] tabular-nums">
+            <thead>
+              <tr className="border-b-[1.5px] border-ink/20 text-[13px] text-muted">
+                <th scope="col" className="px-2 py-2.5 text-left">
+                  Week of
+                </th>
+                <th scope="col" className="px-2 py-2.5 text-right">
+                  Active
+                </th>
+                <th scope="col" className="px-2 py-2.5 text-right">
+                  Sessions
+                </th>
+                <th scope="col" className="px-2 py-2.5 text-right">
+                  Diag. only*
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {weeks.map((w) => (
+                <tr key={w.week_start} className="border-b border-ink/10">
+                  <td className="px-2 py-2.5 text-left">
+                    {formatWeek(w.week_start)}
+                    {w.week_start === summary.this_week_start && <span className="text-muted"> (now)</span>}
+                  </td>
+                  <td className={`px-2 py-2.5 text-right font-bold ${w.active_students >= summary.goal ? 'text-blue-deep' : ''}`}>
+                    {w.active_students}
+                  </td>
+                  <td className="px-2 py-2.5 text-right">{w.completed_sessions}</td>
+                  <td className="px-2 py-2.5 text-right">{w.diagnostic_only}</td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-ink/10">
-                {data.weeks.map((w) => (
-                  <tr key={w.week_start}>
-                    <td className="px-3 py-2 whitespace-nowrap">{formatWeek(w.week_start)}</td>
-                    <td className="px-3 py-2 text-right font-bold">{w.active_students}</td>
-                    <td className="px-3 py-2 text-right">{w.daily_session_students}</td>
-                    <td className="px-3 py-2 text-right">{w.completed_sessions}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-[13px] leading-normal text-muted">
+          Weeks run Monday 12:00 a.m. to Sunday 11:59 p.m. US Eastern time. Sessions = completed daily sessions.
+          *Diagnostic only: logged-in students who finished the diagnostic but no daily session that week. Shown for
+          context, never added to Active.
+        </p>
+      </main>
     </div>
   )
 }

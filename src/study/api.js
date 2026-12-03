@@ -21,7 +21,7 @@ export const loadContent = () => {
       const stimuli = new Map(check(s).map((row) => [row.id, row]))
       const questions = check(q).map((row) => ({ ...row, stimulus: stimuli.get(row.stimulus_id) }))
       if (!units.length || !questions.length) throw new Error('No questions found. Has supabase/seed.sql been run?')
-      return { units, questions }
+      return { units, questions, byId: new Map(questions.map((row) => [row.id, row])) }
     })
     .catch((error) => {
       contentPromise = null
@@ -30,16 +30,18 @@ export const loadContent = () => {
   return contentPromise
 }
 
-// Every answer the student has given, for progress and question picking.
+// Every answer the student has given, newest first. RLS limits this to the
+// logged-in student's own rows.
 export const loadMyHistory = async () =>
   check(
     await supabase
       .from('answers')
-      .select('question_id, unit_id, is_correct, answered_at')
+      .select('session_id, question_id, unit_id, chosen_index, is_correct, answered_at')
       .order('answered_at', { ascending: false })
       .limit(5000),
   )
 
+// Completed sessions (for streaks and stats), newest first.
 export const loadMySessions = async () =>
   check(
     await supabase
@@ -47,14 +49,31 @@ export const loadMySessions = async () =>
       .select('id, kind, started_at, completed_at, num_questions, num_correct')
       .not('completed_at', 'is', null)
       .order('completed_at', { ascending: false })
-      .limit(60),
+      .limit(1000),
   )
 
-export const startSession = async (kind, startedAt) =>
+// A daily session started today (on this phone's clock) and not finished.
+export const loadOpenSession = async (sinceIso) =>
   check(
     await supabase
       .from('study_sessions')
-      .insert({ kind, ...(startedAt ? { started_at: startedAt } : {}) })
+      .select('id, started_at, question_ids')
+      .eq('kind', 'daily')
+      .is('completed_at', null)
+      .gte('started_at', sinceIso)
+      .order('started_at', { ascending: false })
+      .limit(1),
+  )[0] ?? null
+
+export const startSession = async (kind, { startedAt, questionIds } = {}) =>
+  check(
+    await supabase
+      .from('study_sessions')
+      .insert({
+        kind,
+        ...(startedAt ? { started_at: startedAt } : {}),
+        ...(questionIds ? { question_ids: questionIds } : {}),
+      })
       .select('id')
       .single(),
   ).id
@@ -79,14 +98,35 @@ export const completeSession = async (sessionId, completedAt = new Date().toISOS
       .from('study_sessions')
       .update({ completed_at: completedAt })
       .eq('id', sessionId)
-      .select('num_questions, num_correct')
+      .select('num_questions, num_correct, completed_at')
       .single(),
   )
 
-export const adminWeeklyActives = async () => {
-  const [weeks, last7] = await Promise.all([
-    supabase.rpc('admin_weekly_actives', { weeks: 26 }),
-    supabase.rpc('admin_active_last_7_days'),
+// Admin only. The database refuses these for anyone not in public.admins.
+export const loadAdmin = async () => {
+  const [summary, weeks] = await Promise.all([
+    supabase.rpc('admin_summary'),
+    supabase.rpc('admin_weekly_actives', { weeks: 12 }),
   ])
-  return { weeks: check(weeks), last7: check(last7) }
+  return { summary: check(summary)[0], weeks: check(weeks) }
+}
+
+// Deletes the logged-in student's account through the Netlify function,
+// which checks their login token and deletes only that user.
+export const deleteMyAccount = async () => {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('Log in again, then delete.')
+  const res = await fetch('/.netlify/functions/delete-account', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+  })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    const error = new Error(body.error ?? 'We could not delete your account. Try again in a minute.')
+    error.status = res.status
+    throw error
+  }
+  // The user no longer exists, so only clear the login on this phone.
+  await supabase.auth.signOut({ scope: 'local' })
 }

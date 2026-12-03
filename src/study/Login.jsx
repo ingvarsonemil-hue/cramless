@@ -1,31 +1,195 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { readLocalDiagnostic } from './localDiagnostic.js'
-import { H1, PRIMARY, SECONDARY } from './ui.jsx'
+import { AlertIcon, InfoIcon, MailIcon, PhoneIcon } from './icons.jsx'
+import { readDiagnosticProgress, readLocalDiagnostic } from './localDiagnostic.js'
+import { CODE_LENGTH, formatCode, normalizeCode } from './plan.js'
+import { H1, IconTile, INPUT, Link, Page, PRIMARY, Spacer, TEXT_LINK } from './ui.jsx'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const INPUT =
-  'block h-12 w-full min-w-0 rounded-md border-[1.5px] border-ink bg-white px-3 text-base text-ink aria-invalid:border-alarm'
+const RESEND_SECONDS = 60
+const SMALL_SECONDARY =
+  'press inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-ink bg-white px-2 text-[15px] font-bold text-ink disabled:cursor-not-allowed disabled:opacity-55'
 
-const friendly = (error) => {
+const sendError = (error) => {
   const message = String(error?.message ?? '')
-  if (/rate limit|too many|security purposes/i.test(message)) return 'Too many tries. Wait a minute, then try again.'
-  if (/expired|invalid/i.test(message)) return 'That code is wrong or has expired. Check it, or send a new one.'
-  return 'That did not go through. Check your connection and try again.'
+  if (/rate limit|too many|security purposes|after \d+ seconds/i.test(message)) return 'Too many tries. Wait a minute, then try again.'
+  if (/signups not allowed|user not found/i.test(message)) return 'There’s no account for that email yet. Start from Log in instead.'
+  if (/failed to fetch|network/i.test(message)) return 'That didn’t go through. Check your connection and try again.'
+  return 'That didn’t go through. Try again in a minute.'
 }
 
-export default function Login() {
+const ErrorText = ({ id, children }) => (
+  <p id={id} role="alert" className="mt-2 flex items-start gap-2 text-[15px] leading-[1.45] font-semibold text-alarm-deep">
+    <InfoIcon size={18} className="mt-0.5 shrink-0" />
+    <span>{children}</span>
+  </p>
+)
+
+function useCountdown() {
+  const [left, setLeft] = useState(0)
+  useEffect(() => {
+    if (left <= 0) return
+    const t = setTimeout(() => setLeft((n) => n - 1), 1000)
+    return () => clearTimeout(t)
+  }, [left])
+  return [left, () => setLeft(RESEND_SECONDS)]
+}
+
+// Asks Supabase to email a 6-digit code (and a login link).
+const requestCode = (email, { newAccountOk }) =>
+  supabase.auth.signInWithOtp({
+    email,
+    options: {
+      emailRedirectTo: `${window.location.origin}/study`,
+      shouldCreateUser: newAccountOk,
+      ...(newAccountOk ? { data: { age_13_confirmed: true } } : {}),
+    },
+  })
+
+// Boards 7 and 7b: type or paste the code.
+function CodeStep({ email, onChangeEmail }) {
   const id = useId()
-  const [email, setEmail] = useState('')
+  const [digits, setDigits] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [cooldown, startCooldown] = useCountdown()
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    startCooldown()
+    inputRef.current?.focus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const verify = async (token) => {
+    if (token.length < CODE_LENGTH) {
+      setError(`Enter all ${CODE_LENGTH} digits from the email.`)
+      return
+    }
+    setBusy(true)
+    setError(null)
+    const { error: err } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
+    setBusy(false)
+    // On success, StudyApp sees the new login and moves on.
+    if (err) {
+      setError(
+        /failed to fetch|network/i.test(String(err.message))
+          ? 'That didn’t go through. Check your connection and try again.'
+          : /rate limit|too many/i.test(String(err.message))
+            ? 'Too many tries. Wait a minute, then try again.'
+            : 'That code doesn’t match. Check the newest email from us, since each new code replaces the last one.',
+      )
+      inputRef.current?.focus()
+    }
+  }
+
+  const onChange = (event) => {
+    const next = normalizeCode(event.target.value)
+    setDigits(next)
+    setError(null)
+    // A pasted or autofilled code logs in straight away.
+    const type = event.nativeEvent?.inputType
+    if (next.length === CODE_LENGTH && (type === 'insertFromPaste' || type === undefined || type === 'insertReplacementText')) {
+      verify(next)
+    }
+  }
+
+  const resend = async () => {
+    setNotice(null)
+    setError(null)
+    const { error: err } = await requestCode(email, { newAccountOk: false })
+    if (err) setError(sendError(err))
+    else {
+      setDigits('')
+      setNotice('New code sent. Use the newest email.')
+      startCooldown()
+      inputRef.current?.focus()
+    }
+  }
+
+  return (
+    <Page right={null}>
+      <IconTile tone="marker">
+        <MailIcon size={30} />
+      </IconTile>
+      <h1 className={`${H1} mt-[18px]`}>Check your email</h1>
+      <p className="mt-2.5 text-lg leading-[1.45]">
+        We sent a code and a login link to <strong className="break-all">{email}</strong>.
+      </p>
+
+      <form
+        className="mt-6"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          verify(digits)
+        }}
+      >
+        <label htmlFor={`${id}-code`} className="mb-1.5 block text-sm font-semibold">
+          6-digit code
+        </label>
+        <input
+          ref={inputRef}
+          id={`${id}-code`}
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          enterKeyHint="go"
+          value={formatCode(digits)}
+          onChange={onChange}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={`${INPUT} h-[60px] font-mono text-[28px] font-bold tracking-[0.2em]`}
+        />
+        {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}
+        {notice && !error && (
+          <p role="status" className="mt-2 text-[15px] font-semibold">
+            {notice}
+          </p>
+        )}
+        <button type="submit" disabled={busy} className={`${PRIMARY} mt-4`}>
+          {busy ? 'Checking…' : error ? 'Try again' : 'Log in'}
+        </button>
+      </form>
+
+      {error ? (
+        <p className="mt-3.5 text-[15px] leading-[1.45] text-muted">Codes work for 1 hour. Still stuck? Get a fresh one below.</p>
+      ) : (
+        <div className="mt-5 rounded-xl border-[1.5px] border-ink/15 bg-white p-3.5">
+          <p className="text-[15px] font-bold">Opened Cramless from TikTok or Instagram?</p>
+          <p className="mt-1 text-[15px] leading-[1.45] text-muted">
+            Type the code here. The link opens a different browser, and your diagnostic won’t come with you.
+          </p>
+        </div>
+      )}
+
+      <Spacer />
+      <p className="mb-1 text-center text-sm text-muted">Nothing after a minute? Check spam.</p>
+      <div className="grid grid-cols-2 gap-2.5">
+        <button type="button" onClick={resend} disabled={cooldown > 0} className={SMALL_SECONDARY}>
+          {cooldown > 0 ? `New code in ${cooldown}s` : 'Send a new code'}
+        </button>
+        <button type="button" onClick={onChangeEmail} className={SMALL_SECONDARY}>
+          Change email
+        </button>
+      </div>
+    </Page>
+  )
+}
+
+// Board 6
+function EmailStep({ initialEmail, onSent }) {
+  const id = useId()
+  const [email, setEmail] = useState(initialEmail)
   const [over13, setOver13] = useState(false)
-  const [code, setCode] = useState('')
-  const [stage, setStage] = useState('email')
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
-  const hasLocalDiagnostic = Boolean(readLocalDiagnostic())
+  const local = readLocalDiagnostic()
+  const inProgress = !local && readDiagnosticProgress()
 
-  const sendLink = async (event) => {
-    event?.preventDefault()
+  const submit = async (event) => {
+    event.preventDefault()
     const clean = email.trim().toLowerCase()
     const next = {}
     if (!EMAIL_PATTERN.test(clean)) next.email = 'Enter a valid email.'
@@ -33,151 +197,167 @@ export default function Login() {
     setErrors(next)
     if (Object.keys(next).length) return
     setBusy(true)
-    const { error } = await supabase.auth.signInWithOtp({
-      email: clean,
-      options: {
-        emailRedirectTo: `${window.location.origin}/study`,
-        data: { age_13_confirmed: true },
-      },
-    })
+    const { error } = await requestCode(clean, { newAccountOk: true })
     setBusy(false)
-    if (error) setErrors({ form: friendly(error) })
-    else {
-      setEmail(clean)
-      setStage('code')
-    }
-  }
-
-  const verifyCode = async (event) => {
-    event.preventDefault()
-    const token = code.replace(/\D/g, '')
-    if (token.length < 6) {
-      setErrors({ code: 'Enter the code from the email.' })
-      return
-    }
-    setBusy(true)
-    const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
-    setBusy(false)
-    // On success, StudyApp sees the new session and moves on.
-    if (error) setErrors({ code: friendly(error) })
-  }
-
-  if (stage === 'code') {
-    return (
-      <div>
-        <h1 className={H1}>Check your email</h1>
-        <p className="mt-3 text-lg">
-          We sent a login link and a code to <strong className="break-all">{email}</strong>.
-        </p>
-        <p className="mt-2 text-muted">
-          Opened this from TikTok or Instagram? Type the code here instead of tapping the link, so your diagnostic
-          comes with you.
-        </p>
-        <form onSubmit={verifyCode} noValidate className="mt-5">
-          <label htmlFor={`${id}-code`} className="mb-1 block text-sm font-semibold">
-            Code from the email
-          </label>
-          <input
-            id={`${id}-code`}
-            className={`${INPUT} font-mono text-xl tracking-[0.3em]`}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={10}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            aria-invalid={Boolean(errors.code)}
-            aria-describedby={errors.code ? `${id}-code-error` : undefined}
-          />
-          {errors.code && (
-            <p id={`${id}-code-error`} className="mt-1 text-sm font-semibold">
-              {errors.code}
-            </p>
-          )}
-          <button type="submit" disabled={busy} className={`${PRIMARY} mt-4`}>
-            {busy ? 'Checking…' : 'Log in'}
-          </button>
-        </form>
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          <button type="button" onClick={sendLink} disabled={busy} className={SECONDARY}>
-            Send a new code
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStage('email')
-              setCode('')
-              setErrors({})
-            }}
-            className={SECONDARY}
-          >
-            Use a different email
-          </button>
-        </div>
-      </div>
-    )
+    if (error) setErrors({ form: sendError(error) })
+    else onSent(clean)
   }
 
   return (
-    <div>
-      <h1 className={H1}>{hasLocalDiagnostic ? 'Save your results' : 'Log in'}</h1>
-      <p className="mt-3 text-lg">
-        No password. We email you a link and a code. New here? This makes your account.
-      </p>
-      <form onSubmit={sendLink} noValidate className="mt-5">
-        <label htmlFor={`${id}-email`} className="mb-1 block text-sm font-semibold">
+    <Page right={null}>
+      <h1 className={H1}>{local ? 'Save your results' : 'Log in'}</h1>
+      <p className="mt-3 text-lg leading-[1.45]">No password. We email you a 6-digit code. New here? This makes your account.</p>
+      <form onSubmit={submit} noValidate className="mt-6">
+        <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-semibold">
           Email
         </label>
         <input
           id={`${id}-email`}
-          className={INPUT}
           type="email"
+          name="email"
+          className={INPUT}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@gmail.com"
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
+          enterKeyHint="send"
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? `${id}-email-error` : undefined}
         />
-        {errors.email && (
-          <p id={`${id}-email-error`} className="mt-1 text-sm font-semibold">
-            {errors.email}
-          </p>
-        )}
+        {errors.email && <ErrorText id={`${id}-email-error`}>{errors.email}</ErrorText>}
 
-        <label className="mt-4 flex min-h-11 cursor-pointer items-start gap-3">
+        <label className="mt-4 flex min-h-12 cursor-pointer items-center gap-3 rounded-[10px] bg-white px-3 font-semibold">
           <input
             type="checkbox"
             checked={over13}
             onChange={(e) => setOver13(e.target.checked)}
-            className="mt-0.5 size-6 shrink-0 accent-blue"
+            className="m-0 size-[22px] shrink-0 accent-blue"
             aria-invalid={Boolean(errors.over13)}
             aria-describedby={errors.over13 ? `${id}-age-error` : undefined}
           />
-          <span>I’m 13 or older.</span>
+          I’m 13 or older.
         </label>
-        {errors.over13 && (
-          <p id={`${id}-age-error`} className="mt-1 text-sm font-semibold">
-            {errors.over13}
-          </p>
-        )}
+        {errors.over13 && <ErrorText id={`${id}-age-error`}>{errors.over13}</ErrorText>}
 
         <button type="submit" disabled={busy} className={`${PRIMARY} mt-5`}>
-          {busy ? 'Sending…' : 'Email me a login link'}
+          {busy ? 'Sending…' : 'Email me a code'}
         </button>
-        {errors.form && (
-          <p role="alert" className="mt-3 text-sm font-semibold">
-            {errors.form}
-          </p>
-        )}
-        <p className="mt-3 text-sm text-muted">
-          We save your email and your answers so you can see your progress.{' '}
-          <a href="/privacy.html" className="font-semibold underline underline-offset-4">
-            Privacy
-          </a>
-        </p>
+        {errors.form && <ErrorText>{errors.form}</ErrorText>}
       </form>
-    </div>
+
+      {(local || inProgress) && (
+        <p className="mt-4 flex items-start gap-2 text-[15px] leading-[1.45]">
+          <PhoneIcon size={18} className="mt-0.5 shrink-0 text-muted" />
+          <span>
+            {local
+              ? 'Your diagnostic results move to your account as soon as you log in.'
+              : 'Your diagnostic in progress stays on this phone. Finish it any time.'}
+          </span>
+        </p>
+      )}
+      <p className="mt-4 text-sm text-muted">
+        We save your email and your answers so you can track progress.{' '}
+        <a href="/privacy.html" className="inline-block py-3 font-semibold text-ink underline underline-offset-4">
+          Privacy
+        </a>
+      </p>
+    </Page>
   )
+}
+
+// Board 9: the email link expired or was used already.
+export function LinkExpired({ onDone }) {
+  const id = useId()
+  const [email, setEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [sentTo, setSentTo] = useState(null)
+
+  if (sentTo) return <CodeStep email={sentTo} onChangeEmail={() => setSentTo(null)} />
+
+  const submit = async (event) => {
+    event.preventDefault()
+    const clean = email.trim().toLowerCase()
+    if (!EMAIL_PATTERN.test(clean)) {
+      setError('Enter a valid email.')
+      return
+    }
+    setBusy(true)
+    const { error: err } = await requestCode(clean, { newAccountOk: false })
+    setBusy(false)
+    if (err) setError(sendError(err))
+    else setSentTo(clean)
+  }
+
+  return (
+    <Page right={null}>
+      <IconTile tone="alarm">
+        <AlertIcon size={30} />
+      </IconTile>
+      <h1 className={`${H1} mt-[18px]`}>That link didn’t work</h1>
+      <p className="mt-3 text-lg leading-[1.45]">It has expired or was already used. Each login link works once, for a short time.</p>
+      <form onSubmit={submit} noValidate className="mt-6">
+        <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-semibold">
+          Email
+        </label>
+        <input
+          id={`${id}-email`}
+          type="email"
+          className={INPUT}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@gmail.com"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+        />
+        {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}
+        <button type="submit" disabled={busy} className={`${PRIMARY} mt-4`}>
+          {busy ? 'Sending…' : 'Send me a new code'}
+        </button>
+      </form>
+      <p className="mt-4 text-[15px] leading-[1.45] text-muted">
+        Tip: typing the code from the email works every time, even inside TikTok.
+      </p>
+      <Spacer />
+      <Link to="/diagnostic" onClick={onDone} className={`${TEXT_LINK} text-blue`}>
+        Back to the diagnostic
+      </Link>
+    </Page>
+  )
+}
+
+// Board 8: shown after tapping the email link, while the login finishes and
+// the diagnostic from this phone is saved.
+export function LoggingIn({ saving }) {
+  return (
+    <Page right={null}>
+      <div role="status" className="flex flex-1 flex-col items-center justify-center pb-20 text-center">
+        <span className="spinner size-12 rounded-full border-4 border-blue/20 border-t-blue" aria-hidden="true" />
+        <h1 className="mt-7 font-display text-[32px] leading-[1.08] font-black tracking-[-0.02em]">Logging you in…</h1>
+        {saving && <p className="mt-2.5 text-[17px] text-muted">Saving your diagnostic to your account.</p>}
+      </div>
+    </Page>
+  )
+}
+
+export default function Login() {
+  const [sentTo, setSentTo] = useState(null)
+  const [lastEmail, setLastEmail] = useState('')
+  if (sentTo) {
+    return (
+      <CodeStep
+        email={sentTo}
+        onChangeEmail={() => {
+          setLastEmail(sentTo)
+          setSentTo(null)
+        }}
+      />
+    )
+  }
+  return <EmailStep initialEmail={lastEmail} onSent={setSentTo} />
 }

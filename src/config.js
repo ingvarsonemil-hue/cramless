@@ -3,8 +3,8 @@ export const APP_NAME = 'Cramless'
 export const TAGLINE = 'Your APUSH coach, from unit tests to May 7.'
 
 // Public address of the site, with no trailing slash. Used for share previews.
-export const SITE_URL = 'https://trycramless.netlify.app'
+export const SITE_URL = 'https://trycramless.com'
 
 // Address visitors can write to about their data. Shown on the privacy page
 // and in the footer. The production build refuses to run while this is empty.
-export const CONTACT_EMAIL = 'ingvarsonemil@gmail.com'
+export const CONTACT_EMAIL = 'hello@trycramless.com'

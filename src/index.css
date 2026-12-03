@@ -8,6 +8,12 @@
   --color-blue-deep: #1f35c4;
   --color-marker: #f5e663;
   --color-alarm: #ff4d3d;
+  /* Text-safe reds and soft fills for the study app. */
+  --color-alarm-text: #b3261a;
+  --color-alarm-deep: #8a1c12;
+  --color-alarm-soft: #ffe3df;
+  --color-wrong-bg: #fff1ef;
+  --color-blue-soft: #e9edff;
   --font-display: 'Gabarito', sans-serif;
   --font-sans: 'Figtree', sans-serif;
 }
@@ -102,4 +108,72 @@ input[type='date']::-webkit-date-and-time-value {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.prose-page p + ul {
+  margin-top: 0.5rem;
+}
+
+/* The yellow-tick list in the privacy page's "short version" box. */
+.prose-page ul.short {
+  list-style: none;
+  padding-left: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.prose-page ul.short li {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.prose-page ul.short li::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.45rem;
+  width: 0.9rem;
+  height: 0.5rem;
+  border-left: 2.5px solid var(--color-marker);
+  border-bottom: 2.5px solid var(--color-marker);
+  transform: rotate(-45deg);
+}
+
+/* "Picking where to start…" bars on the diagnostic loading screen. */
+@keyframes bar-rise {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.bar-rise {
+  transform-origin: bottom;
+  animation: bar-rise 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-rise {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.5s;
+  }
 }

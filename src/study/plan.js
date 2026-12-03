@@ -108,3 +108,59 @@ export const diagnosticQuestions = (questions) =>
 export const choiceOrder = (random = Math.random) => shuffle([0, 1, 2, 3], random)
 
 export const percent = (correct, attempted) => (attempted ? Math.round((correct / attempted) * 100) : null)
+
+// The login code box accepts a pasted code with or without a space, or a
+// whole line like "Your Cramless code: 123 456". Keeps the first 6 digits.
+export const CODE_LENGTH = 6
+export const normalizeCode = (value) => String(value ?? '').replace(/\D/g, '').slice(0, CODE_LENGTH)
+// Shown as "123 456" so it is easy to compare with the email.
+export const formatCode = (digits) => (digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : digits)
+
+// How much of a unit the student has seen before. history: answers.
+// Returns { total, seen, lastRight, lastWrong }.
+export const unitCoverage = (questions, history, unitId) => {
+  const byId = questionHistory(history)
+  const pool = questions.filter((q) => q.unit_id === unitId)
+  let seen = 0
+  let lastRight = 0
+  for (const q of pool) {
+    const h = byId.get(q.id)
+    if (!h) continue
+    seen += 1
+    if (h.lastCorrect) lastRight += 1
+  }
+  return { total: pool.length, seen, lastRight, lastWrong: seen - lastRight }
+}
+
+// Accuracy per unit from answers before `since`, and from all answers.
+// Returns rows for units answered at or after `since`, biggest move first.
+export const unitMoves = (units, history, since) => {
+  const before = unitStats(units, history.filter((h) => new Date(h.answered_at) < since))
+  const now = unitStats(units, history)
+  const touched = new Set(history.filter((h) => new Date(h.answered_at) >= since).map((h) => h.unit_id))
+  return units
+    .filter((u) => touched.has(u.id))
+    .map((u, i) => ({
+      unit: u,
+      before: percent(before.find((s) => s.unitId === u.id).correct, before.find((s) => s.unitId === u.id).attempted),
+      after: percent(now.find((s) => s.unitId === u.id).correct, now.find((s) => s.unitId === u.id).attempted),
+      order: i,
+    }))
+    .sort((a, b) => (b.after ?? 0) - (b.before ?? 0) - ((a.after ?? 0) - (a.before ?? 0)) || a.order - b.order)
+}
+
+// For the exam-passed screen: the unit that improved most from the student's
+// first answers in it to their latest ones. Needs at least 6 answers.
+export const biggestImprovement = (units, history) => {
+  let best = null
+  for (const u of units) {
+    const mine = history.filter((h) => h.unit_id === u.id).sort((a, b) => new Date(a.answered_at) - new Date(b.answered_at))
+    if (mine.length < 6) continue
+    const half = Math.floor(mine.length / 2)
+    const early = percent(mine.slice(0, half).filter((h) => h.is_correct).length, half)
+    const late = percent(mine.slice(-half).filter((h) => h.is_correct).length, half)
+    const gain = late - early
+    if (gain > 0 && (!best || gain > best.gain)) best = { unit: u, gain }
+  }
+  return best
+}
