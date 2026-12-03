@@ -20,3 +20,7 @@ grant select on public.profiles to authenticated;
 grant select, insert on public.study_sessions to authenticated;
 grant update (completed_at) on public.study_sessions to authenticated;
 grant select, insert on public.answers to authenticated;
+
+-- Answer ids come from this sequence. Logged-in students need it to insert
+-- answers; anon gets no sequences.
+grant usage, select on sequence public.answers_id_seq to authenticated;
