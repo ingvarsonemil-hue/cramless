@@ -59,7 +59,7 @@ const securityHeaders = (supabaseUrl) => {
   const supabaseOrigin = supabaseUrl ? new URL(supabaseUrl).origin : ''
   const connect = ["'self'", supabaseOrigin].filter(Boolean).join(' ')
   return {
-    'Content-Security-Policy': `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${connect}; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${connect}; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'`,
   }
 }
 
@@ -105,6 +105,9 @@ const checkEnv = (env) => {
   }
   if (env.VITE_SUPABASE_URL && !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(env.VITE_SUPABASE_URL.replace(/\/$/, ''))) {
     console.warn(`[supabase] VITE_SUPABASE_URL is not a standard https://<ref>.supabase.co address: ${env.VITE_SUPABASE_URL}`)
+  }
+  if (env.VITE_SUPABASE_URL && !env.VITE_TURNSTILE_SITE_KEY) {
+    console.warn('[turnstile] VITE_TURNSTILE_SITE_KEY is not set. Login works only while captcha protection is off in Supabase.')
   }
   if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_ANON_KEY) {
     console.warn('[supabase] VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY is not set. The landing page works; the study app will say it is not connected.')

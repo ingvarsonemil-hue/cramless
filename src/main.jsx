@@ -6,6 +6,10 @@ import '@fontsource/figtree/latin-600.css'
 import '@fontsource/figtree/latin-700.css'
 import './index.css'
 import App from './App.jsx'
+import { rememberSource } from './source.js'
+
+// Remember ?src= (for example ?src=tiktok) on this device, wherever the student lands.
+rememberSource()
 
 // The landing page loads on its own. The study app (diagnostic, login,
 // sessions) is a separate download so the landing page stays fast.

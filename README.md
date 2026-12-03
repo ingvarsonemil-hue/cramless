@@ -1,10 +1,10 @@
 # Cramless
 
-Landing page, waitlist, and v1 of the APUSH study loop.
+Landing page and v1 of the APUSH study loop.
 
-- `/` is the landing page and waitlist (Netlify Forms).
+- `/` is the landing page. Its buttons go to the free diagnostic.
 - `/diagnostic` is a free 10-question diagnostic. No login. It ends with the student's weakest units.
-- `/login` sends a Supabase login email containing a link and a 6-digit code.
+- `/login` sends a Supabase login email containing a link and a 6-digit code. Cloudflare Turnstile checks each request, so bots can't burn the email quota.
 - `/study` shows progress per unit and the days left until the exam (May 7, 2027).
 - `/session` is the daily session: 15 questions, 9 of them from the 3 weakest units. A 15-minute timer shows a notice when time is up but doesn't stop the session.
 - `/admin` shows weekly active students. It only works for emails in the `admins` table.
@@ -58,7 +58,19 @@ Account deletion runs in a Netlify Function (`netlify/functions/delete-account.m
 
 The build adds your Supabase URL to the Content-Security-Policy automatically. It stops with an error if a key looks like a service role or secret key. If the variables are missing, the landing page still builds and the study app says it isn't connected.
 
-### 4. Make yourself an admin
+### 4. Turn on bot protection (Cloudflare Turnstile)
+
+Every "email me a code" request (first send, "Send a new code", and the expired-link screen) carries a Turnstile token. Supabase checks it with the secret key.
+
+- The **site key** is public. Put it in `VITE_TURNSTILE_SITE_KEY` (Netlify environment variables, and `.env.local` if you test locally).
+- The **secret key** goes only in Supabase: Authentication > Bot and Abuse Protection > Enable CAPTCHA protection > Turnstile. Never in the repo or in Netlify.
+- Order matters. Deploy a build that has the site key first, then turn captcha on in Supabase. Once it is on, any build without the site key can't send login codes.
+- The widget's hostname list must include every address that shows login: `trycramless.com` (covers `www.`) and each Netlify draft alias such as `study-loop-v1--trycramless.netlify.app`. Random draft addresses like `<hash>--trycramless.netlify.app` aren't covered, so deploy drafts with `--alias`.
+- For local tests without the real key, use Cloudflare's test site key `1x00000000000000000000AA` with captcha off in your Supabase project.
+
+If Turnstile can't load (blocked network, old in-app browser), the login form says so and shows a Try again button.
+
+### 5. Make yourself an admin
 
 Log in once on the site with your email, then run this in the SQL editor. Only emails in `public.admins` can load `/admin`: the database functions behind it refuse everyone else, and the page shows a 404.
 
@@ -126,25 +138,25 @@ npm install
 npm run dev
 ```
 
-There is no Netlify in local dev, so `vite.config.js` answers form posts with a 200 and logs the payload in the terminal as `[waitlist] ...`. Nothing is saved.
-
 ## Deploy to Netlify
 
 1. Push this folder to a Git repo.
 2. In Netlify, choose Add new project and import the repo. `netlify.toml` sets the build command (`npm run build`) and publish folder (`dist`).
-3. Open Project configuration > Forms and enable form detection. If it is off, signups fail with a 404.
-4. Redeploy, because Netlify only finds the form during a build.
-5. Submit one test signup on the live URL and confirm it appears.
 
-## See form submissions
+## Old waitlist signups
 
-In Netlify, open your project, then Forms, then `waitlist`. You can export to CSV there. Each entry has `email`, `exam_date`, `subject` and `source`.
-
-Netlify Forms cannot block duplicate emails. The localStorage flag only stops repeat signups on the same device, so remove duplicates when you export and count unique emails.
+The waitlist is closed. `index.html` keeps a hidden copy of the form so Netlify keeps showing the signups already collected: open your project, then Forms, then `waitlist`, and export to CSV.
 
 ## Track videos
 
-Give each video its own link, such as `https://trycramless.com/?src=tt1`. The `src` value is saved as `source`. Links with no `src` are saved as `direct`.
+Give each video its own link, such as `https://trycramless.com/?src=tt1`. The landing page buttons carry `src` on to `/diagnostic`, and the browser remembers the first one it saw. When the student makes an account, it is saved in their signup data as `source` (`direct` if there was none). To count signups per link, run this in the Supabase SQL editor:
+
+```sql
+select raw_user_meta_data ->> 'source' as source, count(*)
+from auth.users
+group by 1
+order by 2 desc;
+```
 
 ## Rename the app
 

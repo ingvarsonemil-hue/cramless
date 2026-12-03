@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { signupSource } from '../source.js'
 import { phoneTimeZone } from './days.js'
 import { AlertIcon, InfoIcon, MailIcon, PhoneIcon } from './icons.jsx'
 import { readDiagnosticProgress, readLocalDiagnostic } from './localDiagnostic.js'
 import { CODE_LENGTH, formatCode, normalizeCode } from './plan.js'
+import { CAPTCHA_MESSAGE, CaptchaBox, CaptchaError, useCaptcha } from './turnstile.jsx'
 import { H1, IconTile, INPUT, Link, Page, PRIMARY, Spacer, TEXT_LINK } from './ui.jsx'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -12,7 +14,9 @@ const SMALL_SECONDARY =
   'press inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-ink bg-white px-2 text-[15px] font-bold text-ink disabled:cursor-not-allowed disabled:opacity-55'
 
 const sendError = (error) => {
+  if (error instanceof CaptchaError) return CAPTCHA_MESSAGE
   const message = String(error?.message ?? '')
+  if (/captcha/i.test(message)) return CAPTCHA_MESSAGE
   if (/rate limit|too many|security purposes|after \d+ seconds/i.test(message)) return 'Too many tries. Wait a minute, then try again.'
   if (/signups not allowed|user not found/i.test(message)) return 'There’s no account for that email yet. Start from Log in instead.'
   if (/failed to fetch|network/i.test(message)) return 'That didn’t go through. Check your connection and try again.'
@@ -36,16 +40,29 @@ function useCountdown() {
   return [left, () => setLeft(RESEND_SECONDS)]
 }
 
-// Asks Supabase to email a 6-digit code (and a login link).
-const requestCode = (email, { newAccountOk }) =>
-  supabase.auth.signInWithOtp({
+// Asks Supabase to email a 6-digit code (and a login link). Every send,
+// including "send a new code", carries a fresh Turnstile token, which
+// Supabase checks once captcha protection is on. Returns { error }.
+const requestCode = async (email, { newAccountOk, captcha }) => {
+  let captchaToken
+  try {
+    captchaToken = await captcha.getToken()
+  } catch (error) {
+    return { error }
+  }
+  const result = await supabase.auth.signInWithOtp({
     email,
     options: {
       emailRedirectTo: `${window.location.origin}/study`,
       shouldCreateUser: newAccountOk,
-      ...(newAccountOk ? { data: { age_13_confirmed: true, time_zone: phoneTimeZone() } } : {}),
+      ...(captchaToken ? { captchaToken } : {}),
+      ...(newAccountOk ? { data: { age_13_confirmed: true, time_zone: phoneTimeZone(), source: signupSource() } } : {}),
     },
   })
+  // A token works once: get a fresh one for the next send.
+  captcha.reset()
+  return result
+}
 
 // Boards 7 and 7b: type or paste the code.
 function CodeStep({ email, onChangeEmail }) {
@@ -55,7 +72,9 @@ function CodeStep({ email, onChangeEmail }) {
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
   const [cooldown, startCooldown] = useCountdown()
+  const [sending, setSending] = useState(false)
   const inputRef = useRef(null)
+  const captcha = useCaptcha()
 
   useEffect(() => {
     startCooldown()
@@ -110,7 +129,9 @@ function CodeStep({ email, onChangeEmail }) {
   const resend = async () => {
     setNotice(null)
     setError(null)
-    const { error: err } = await requestCode(email, { newAccountOk: false })
+    setSending(true)
+    const { error: err } = await requestCode(email, { newAccountOk: false, captcha })
+    setSending(false)
     if (err) setError(sendError(err))
     else {
       setDigits('')
@@ -178,10 +199,11 @@ function CodeStep({ email, onChangeEmail }) {
       )}
 
       <Spacer />
-      <p className="mb-1 text-center text-sm text-muted">Nothing after a minute? Check spam.</p>
+      <CaptchaBox captcha={captcha} />
+      <p className="mt-3 mb-1 text-center text-sm text-muted">Nothing after a minute? Check spam.</p>
       <div className="grid grid-cols-2 gap-2.5">
-        <button type="button" onClick={resend} disabled={cooldown > 0} className={SMALL_SECONDARY}>
-          {cooldown > 0 ? `New code in ${cooldown}s` : 'Send a new code'}
+        <button type="button" onClick={resend} disabled={cooldown > 0 || sending} className={SMALL_SECONDARY}>
+          {cooldown > 0 ? `New code in ${cooldown}s` : sending ? 'Sending…' : 'Send a new code'}
         </button>
         <button type="button" onClick={onChangeEmail} className={SMALL_SECONDARY}>
           Change email
@@ -198,6 +220,7 @@ function EmailStep({ initialEmail, onSent }) {
   const [over13, setOver13] = useState(false)
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
+  const captcha = useCaptcha()
   const local = readLocalDiagnostic()
   const inProgress = !local && readDiagnosticProgress()
 
@@ -210,7 +233,7 @@ function EmailStep({ initialEmail, onSent }) {
     setErrors(next)
     if (Object.keys(next).length) return
     setBusy(true)
-    const { error } = await requestCode(clean, { newAccountOk: true })
+    const { error } = await requestCode(clean, { newAccountOk: true, captcha })
     setBusy(false)
     if (error) setErrors({ form: sendError(error) })
     else onSent(clean)
@@ -254,6 +277,7 @@ function EmailStep({ initialEmail, onSent }) {
         </label>
         {errors.over13 && <ErrorText id={`${id}-age-error`}>{errors.over13}</ErrorText>}
 
+        <CaptchaBox captcha={captcha} />
         <button type="submit" disabled={busy} className={`${PRIMARY} mt-5`}>
           {busy ? 'Sending…' : 'Email me a code'}
         </button>
@@ -287,6 +311,7 @@ export function LinkExpired({ onDone }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [sentTo, setSentTo] = useState(null)
+  const captcha = useCaptcha()
 
   if (sentTo) return <CodeStep email={sentTo} onChangeEmail={() => setSentTo(null)} />
 
@@ -298,7 +323,7 @@ export function LinkExpired({ onDone }) {
       return
     }
     setBusy(true)
-    const { error: err } = await requestCode(clean, { newAccountOk: false })
+    const { error: err } = await requestCode(clean, { newAccountOk: false, captcha })
     setBusy(false)
     if (err) setError(sendError(err))
     else setSentTo(clean)
@@ -329,6 +354,7 @@ export function LinkExpired({ onDone }) {
           aria-describedby={error ? `${id}-error` : undefined}
         />
         {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}
+        <CaptchaBox captcha={captcha} />
         <button type="submit" disabled={busy} className={`${PRIMARY} mt-4`}>
           {busy ? 'Sending…' : 'Send me a new code'}
         </button>

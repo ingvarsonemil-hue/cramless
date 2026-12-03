@@ -7,6 +7,8 @@
 // * A diagnostic in progress, so a student can pick up where they left off.
 // * The session timer, so a resumed session keeps its time on this phone.
 // * Which units already showed the "you've seen every question" note.
+import { forgetSource } from '../source.js'
+
 const RESULT = 'cramless_diagnostic_v1'
 const PROGRESS = 'cramless_diagnostic_progress_v1'
 const TIMER = 'cramless_session_timer_v1'
@@ -65,4 +67,5 @@ export const markSeenAllNote = (unitId) => write(SEEN_ALL, [...new Set([...(read
 // After an account is deleted, nothing of it should stay on this phone.
 export const clearAllLocal = () => {
   for (const key of [RESULT, PROGRESS, TIMER, SEEN_ALL]) remove(key)
+  forgetSource()
 }

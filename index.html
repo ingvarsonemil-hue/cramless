@@ -18,7 +18,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
-    <!-- Netlify reads this form at build time. React submits to it with fetch. -->
+    <!-- The waitlist is closed. This hidden form stays so Netlify keeps showing
+         the signups already collected. Nothing on the site submits to it. -->
     <form name="waitlist" data-netlify="true" netlify-honeypot="bot-field" hidden>
       <input type="email" name="email" />
       <input type="date" name="exam_date" />
