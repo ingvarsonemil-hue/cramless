@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { phoneTimeZone } from './days.js'
 import { AlertIcon, InfoIcon, MailIcon, PhoneIcon } from './icons.jsx'
 import { readDiagnosticProgress, readLocalDiagnostic } from './localDiagnostic.js'
 import { CODE_LENGTH, formatCode, normalizeCode } from './plan.js'
@@ -42,7 +43,7 @@ const requestCode = (email, { newAccountOk }) =>
     options: {
       emailRedirectTo: `${window.location.origin}/study`,
       shouldCreateUser: newAccountOk,
-      ...(newAccountOk ? { data: { age_13_confirmed: true } } : {}),
+      ...(newAccountOk ? { data: { age_13_confirmed: true, time_zone: phoneTimeZone() } } : {}),
     },
   })
 

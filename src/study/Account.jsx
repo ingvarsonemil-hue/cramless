@@ -71,7 +71,7 @@ function DeleteSheet({ email, counts, onCancel }) {
 
 // Board 26
 export default function Account() {
-  const { session } = useAuth()
+  const { session, timeZone } = useAuth()
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [confirming, setConfirming] = useState(false)
@@ -91,7 +91,7 @@ export default function Account() {
   const counts = {
     sessions: data.sessions.length,
     answers: data.history.length,
-    streak: currentStreak(completedDays(data.sessions)),
+    streak: currentStreak(completedDays(data.sessions, timeZone), new Date(), timeZone),
   }
 
   const logOut = async () => {

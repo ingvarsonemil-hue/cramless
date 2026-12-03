@@ -17,7 +17,13 @@ Do these steps once, in this order.
 
 1. Create a project at supabase.com.
 2. Open the SQL editor and run all of `supabase/migrations/20261202000000_study_loop.sql`. It creates the tables, Row Level Security policies, grading triggers and admin functions.
-3. Then run all of `supabase/migrations/20261203000000_weekly_actives_and_resume.sql`. It adds session resume and the weekly-actives numbers. It is safe to run twice.
+3. Then run the other migrations in `supabase/migrations/`, in filename order:
+   - `20261203000000_weekly_actives_and_resume.sql`: session resume and the weekly-actives numbers.
+   - `20261203000001_grants.sql`: table access for the browser. New Supabase projects don't grant this automatically; without it every request fails with "permission denied".
+   - `20261203000002_daily_session_rules.sql`: a daily session counts only with at least 10 answers, only to its own picked questions, dated by its last answer.
+   - `20261203000003_time_zone.sql`: the student's time zone on their profile.
+
+   Every migration is safe to run again. To rebuild, run them all in order.
 4. In the SQL editor, run all of `supabase/seed.sql`. This loads the 135 questions. Run it again whenever the questions change.
 
 If you use the Supabase CLI instead: `supabase link`, then `supabase db push`, then run `seed.sql` in the SQL editor.
@@ -75,7 +81,9 @@ A student is active in a week if they completed at least one **daily session** i
   select * from public.weekly_actives order by week_start desc;
   ```
 
-Students' own streaks and "today" use the time zone of their phone.
+Students' own streaks and "today" use the time zone saved on their profile. It is taken from the phone at signup and follows the phone after that, but changes at most once every 24 hours (enforced in `set_my_time_zone()`).
+
+A daily session counts for a day once it has at least 10 answers. Students can end a session from 10 answers. If the final save fails, the app completes the session the next time it loads: right away if every question was answered, or later if it has 10+ answers from an earlier day. The day is the day of the last answer, and answer times come from the database.
 
 ## Security model
 

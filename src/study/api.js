@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase.js'
+import { isValidTimeZone, phoneTimeZone, sessionsToComplete } from './days.js'
 
 const check = ({ data, error }) => {
   if (error) throw error
@@ -52,7 +53,7 @@ export const loadMySessions = async () =>
       .limit(1000),
   )
 
-// A daily session started today (on this phone's clock) and not finished.
+// A daily session started today (in the student's time zone) and not finished.
 export const loadOpenSession = async (sinceIso) =>
   check(
     await supabase
@@ -101,6 +102,47 @@ export const completeSession = async (sessionId, completedAt = new Date().toISOS
       .select('num_questions, num_correct, completed_at')
       .single(),
   )
+
+// Completes open daily sessions that already count: every question
+// answered, or 10+ answers on an earlier day. Covers a final save that failed
+// (closed tab, lost connection), so the day isn't lost. The database checks
+// the rules again and sets the time from the last answer.
+// history: the student's answers (loadMyHistory). Never throws.
+export const completeFinishedSessions = async (history, tz) => {
+  try {
+    const open = check(
+      await supabase
+        .from('study_sessions')
+        .select('id, kind, question_ids')
+        .eq('kind', 'daily')
+        .is('completed_at', null)
+        .order('started_at', { ascending: false })
+        .limit(30),
+    )
+    const ids = sessionsToComplete(open, history, new Date(), tz)
+    const done = await Promise.allSettled(ids.map((id) => completeSession(id)))
+    return done.filter((r) => r.status === 'fulfilled').length
+  } catch {
+    return 0
+  }
+}
+
+// The time zone used for the student's days. Saved on their profile at
+// signup; follows the phone after that, at most one change per 24 hours (the
+// database decides). Falls back to the phone's zone. Never throws.
+export const resolveTimeZone = async () => {
+  const phone = phoneTimeZone()
+  try {
+    const { data } = await supabase.from('profiles').select('time_zone').maybeSingle()
+    const saved = data?.time_zone
+    if (saved === phone) return phone
+    const { data: now, error } = await supabase.rpc('set_my_time_zone', { tz: phone })
+    if (!error && isValidTimeZone(now)) return now
+    return isValidTimeZone(saved) ? saved : phone
+  } catch {
+    return phone
+  }
+}
 
 // Admin only. The database refuses these for anyone not in public.admins.
 export const loadAdmin = async () => {

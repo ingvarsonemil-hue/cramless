@@ -4,7 +4,7 @@ export default [
   {
     id: 'u5-osullivan',
     intro: 'John L. O’Sullivan, magazine editor, writing about the annexation of Texas, 1845',
-    body: '“… the fulfilment of our manifest destiny to overspread the continent allotted by Providence for the free development of our yearly multiplying millions.”',
+    body: '“… the fulfillment of our manifest destiny to overspread the continent allotted by Providence for the free development of our yearly multiplying millions.”',
     citation: 'John L. O’Sullivan, “Annexation,” United States Magazine and Democratic Review (1845)',
     questions: [
       {
@@ -156,7 +156,7 @@ export default [
   {
     id: 'u5-fourteenth',
     intro: 'Fourteenth Amendment to the U.S. Constitution, Section 1, ratified 1868',
-    body: '“All persons born or naturalized in the United States, and subject to the jurisdiction thereof, are citizens of the United States and of the State wherein they reside. No State shall … deprive any person of life, liberty, or property, without due process of law; nor deny to any person within its jurisdiction the equal protection of the laws.”',
+    body: '“All persons born or naturalized in the United States, and subject to the jurisdiction thereof, are citizens of the United States and of the State wherein they reside. … nor shall any State deprive any person of life, liberty, or property, without due process of law; nor deny to any person within its jurisdiction the equal protection of the laws.”',
     citation: 'U.S. Constitution, Amendment XIV',
     questions: [
       {

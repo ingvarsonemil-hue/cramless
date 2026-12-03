@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { loadContent, loadMyHistory, loadMySessions, loadOpenSession } from './api.js'
+import { completeFinishedSessions, completeSession, loadContent, loadMyHistory, loadMySessions, loadOpenSession } from './api.js'
 import {
   brokenStreak,
   completedDays,
@@ -7,6 +7,7 @@ import {
   dayKey,
   daysUntilExam,
   examHasPassed,
+  MIN_DAILY_ANSWERS,
   firstDayOf,
   longestStreak,
   startOfDay,
@@ -30,6 +31,7 @@ import {
   Segments,
   Spacer,
   TEXT_LINK,
+  useAuth,
 } from './ui.jsx'
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -76,7 +78,7 @@ function WeekStrip({ strip, dark = false }) {
   return (
     <ol className="grid list-none grid-cols-7 gap-1.5 p-0 text-center">
       {strip.map((d, i) => {
-        const isToday = d.key === dayKey(new Date())
+        const isToday = d.isToday
         let dot
         if (d.status === 'done') {
           dot = (
@@ -247,19 +249,37 @@ function NormalDay({ data, focus, streak, days, strip }) {
 }
 
 // Board 11b: a session quit halfway today.
-function ResumeDay({ data, open, streak, days, focus }) {
+function ResumeDay({ data, open, streak, days, focus, tz, onEnded }) {
   const total = open.question_ids.length || DAILY_QUESTIONS
   const done = open.answered
   const left = total - done
+  const canEnd = done >= MIN_DAILY_ANSWERS
+  const [ending, setEnding] = useState(false)
+  const [endError, setEndError] = useState(null)
+  const end = async () => {
+    setEnding(true)
+    setEndError(null)
+    try {
+      await completeSession(open.id)
+      onEnded()
+    } catch (err) {
+      setEndError(err)
+      setEnding(false)
+    }
+  }
   return (
     <>
       <StatTiles streak={streak} days={days} />
       <section className="mt-3.5 rounded-2xl border-2 border-blue bg-white p-[18px]">
-        <p className="text-sm font-bold text-blue-deep">Paused at {timeOfDay(open.lastAt)}</p>
+        <p className="text-sm font-bold text-blue-deep">Paused at {timeOfDay(open.lastAt, tz)}</p>
         <h1 className="mt-1 font-display text-[32px] leading-[1.05] font-black tracking-[-0.02em]">Finish today’s session</h1>
         <p className="mt-2 leading-[1.45]">
           You answered {done} of {total}. Your answers are saved.
-          {streak > 0 ? ` Finish to keep your ${streak}-day streak going.` : ' Finish to start a streak.'}
+          {canEnd
+            ? ' You can finish the rest, or end it now and today still counts.'
+            : streak > 0
+              ? ` Answer ${MIN_DAILY_ANSWERS - done} more to keep your ${streak}-day streak going.`
+              : ` Answer ${MIN_DAILY_ANSWERS - done} more to start a streak.`}
         </p>
         <div className="mt-3.5">
           <Segments total={total} filled={done} label={`${done} of ${total} answered`} />
@@ -270,9 +290,19 @@ function ResumeDay({ data, open, streak, days, focus }) {
         <Link to="/session" className={`${PRIMARY} mt-4`}>
           Pick up at question {done + 1}
         </Link>
+        {canEnd && (
+          <button type="button" onClick={end} disabled={ending} className={`${SECONDARY} mt-2.5`}>
+            {ending ? 'Saving…' : 'End session and count today'}
+          </button>
+        )}
+        {endError && (
+          <p role="alert" className="mt-2.5 text-[15px] font-semibold text-alarm-deep">
+            That didn’t save. Check your connection and try again.
+          </p>
+        )}
       </section>
       <p className="mt-3.5 text-center text-sm leading-[1.45] text-muted">
-        An unfinished session closes at midnight. The answers you gave still count toward your unit progress.
+        Today counts once you’ve answered {MIN_DAILY_ANSWERS}. Every answer counts toward your unit progress.
       </p>
       <ProgressSection data={data} focusIds={focus} />
     </>
@@ -280,11 +310,11 @@ function ResumeDay({ data, open, streak, days, focus }) {
 }
 
 // Board 12
-function DoneToday({ data, focus, streak, best, days, strip }) {
+function DoneToday({ data, focus, streak, best, days, strip, tz }) {
   const [showAll, setShowAll] = useState(false)
-  const today = data.sessions.filter((s) => s.kind === 'daily' && dayKey(new Date(s.completed_at)) === dayKey(new Date()))
+  const today = data.sessions.filter((s) => s.kind === 'daily' && dayKey(new Date(s.completed_at), tz) === dayKey(new Date(), tz))
   const latest = today[0]
-  const moves = unitMoves(data.units, data.history, startOfDay(new Date())).slice(0, 3)
+  const moves = unitMoves(data.units, data.history, startOfDay(new Date(), tz)).slice(0, 3)
   return (
     <>
       <p className="font-semibold text-muted">
@@ -405,14 +435,19 @@ function ExamPassed({ data, best }) {
 export default function Home({ syncState }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
+  const { timeZone: tz } = useAuth()
 
   const load = () => {
     setError(null)
-    const since = startOfDay(new Date()).toISOString()
-    Promise.all([loadContent(), loadMyHistory(), loadMySessions(), loadOpenSession(since)]).then(
-      ([content, history, sessions, open]) => setData({ ...content, history, sessions, open }),
-      setError,
-    )
+    const since = startOfDay(new Date(), tz).toISOString()
+    Promise.all([loadContent(), loadMyHistory()])
+      .then(async ([content, history]) => {
+        // A session whose final save failed still counts.
+        await completeFinishedSessions(history, tz)
+        const [sessions, open] = await Promise.all([loadMySessions(), loadOpenSession(since)])
+        setData({ ...content, history, sessions, open })
+      })
+      .catch(setError)
   }
   // Reload once a diagnostic from this browser has been saved.
   useEffect(load, [syncState])
@@ -421,13 +456,13 @@ export default function Home({ syncState }) {
   if (!data || syncState === 'syncing') return <Loading label={syncState === 'syncing' ? 'Saving your diagnostic…' : undefined} />
 
   const now = new Date()
-  const days = completedDays(data.sessions)
-  const streak = currentStreak(days, now)
+  const days = completedDays(data.sessions, tz)
+  const streak = currentStreak(days, now, tz)
   const best = longestStreak(days)
-  const strip = weekStrip(days, now, firstDayOf(days))
+  const strip = weekStrip(days, now, firstDayOf(days), tz)
   const stats = unitStats(data.units, data.history)
   const focus = data.history.length ? rankUnits(stats).slice(0, WEAK_UNIT_COUNT).map((s) => s.unitId) : []
-  const untilExam = daysUntilExam(now)
+  const untilExam = daysUntilExam(now, tz)
 
   // An unfinished session from today with at least one answer can be resumed.
   let open = null
@@ -439,12 +474,12 @@ export default function Home({ syncState }) {
   }
 
   let screen
-  if (examHasPassed(now)) screen = <ExamPassed data={data} best={best} />
-  else if (open) screen = <ResumeDay data={data} open={open} streak={streak} days={untilExam} focus={focus} />
-  else if (days.has(dayKey(now))) screen = <DoneToday data={data} focus={focus} streak={streak} best={best} days={untilExam} strip={strip} />
+  if (examHasPassed(now, tz)) screen = <ExamPassed data={data} best={best} />
+  else if (open) screen = <ResumeDay data={data} open={open} streak={streak} days={untilExam} focus={focus} tz={tz} onEnded={load} />
+  else if (days.has(dayKey(now, tz))) screen = <DoneToday data={data} focus={focus} streak={streak} best={best} days={untilExam} strip={strip} tz={tz} />
   else if (days.size === 0) screen = <FirstVisit data={data} focus={focus} days={untilExam} />
-  else if (brokenStreak(days, now)) {
-    screen = <StreakBroken data={data} focus={focus} ended={brokenStreak(days, now)} best={best} days={untilExam} strip={strip} />
+  else if (brokenStreak(days, now, tz)) {
+    screen = <StreakBroken data={data} focus={focus} ended={brokenStreak(days, now, tz)} best={best} days={untilExam} strip={strip} />
   } else screen = <NormalDay data={data} focus={focus} streak={streak} days={untilExam} strip={strip} />
 
   return (

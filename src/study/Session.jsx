@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { completeSession, loadContent, loadMyHistory, loadMySessions, loadOpenSession, recordAnswer, startSession } from './api.js'
-import { clock, completedDays, currentStreak, dayKey, startOfDay } from './days.js'
+import { completeFinishedSessions, completeSession, loadContent, loadMyHistory, loadMySessions, loadOpenSession, recordAnswer, startSession } from './api.js'
+import { clock, completedDays, currentStreak, dayKey, MIN_DAILY_ANSWERS, startOfDay } from './days.js'
 import { ClockIcon, CloseIcon, FlameIcon, RepeatIcon } from './icons.jsx'
 import { hasSeenAllNote, markSeenAllNote, readTimer, writeTimer } from './localDiagnostic.js'
 import { percent, pickDailyQuestions, rankUnits, unitCoverage, unitStats, WEAK_UNIT_COUNT } from './plan.js'
@@ -19,6 +19,7 @@ import {
   Segments,
   Sheet,
   Spacer,
+  useAuth,
   useLocation,
   useOnline,
 } from './ui.jsx'
@@ -45,7 +46,7 @@ function useSessionClock(sessionIdRef, initial, running) {
 }
 
 // Board 15's top bar.
-function SessionHeader({ index, total, seconds, onQuit }) {
+function SessionHeader({ index, total, seconds, answered, onQuit, onEnd }) {
   const online = useOnline()
   const over = seconds >= TARGET_SECONDS
   return (
@@ -77,9 +78,24 @@ function SessionHeader({ index, total, seconds, onQuit }) {
             <div className="h-full rounded-full bg-blue" style={{ width: `${(index / total) * 100}%` }} />
           </div>
           {over && (
-            <p role="status" className="mt-2.5 rounded-lg bg-marker px-3 py-2 text-[15px] font-semibold">
-              15 minutes are up. Finish this question and stop, or keep going.
-            </p>
+            <div role="status" className="mt-2.5 flex items-center gap-3 rounded-lg bg-marker px-3 py-2 text-[15px] font-semibold">
+              {answered >= MIN_DAILY_ANSWERS ? (
+                <>
+                  <span className="flex-1">15 minutes are up. End here and today counts, or keep going.</span>
+                  <button
+                    type="button"
+                    onClick={onEnd}
+                    className="min-h-12 shrink-0 cursor-pointer rounded-lg border-2 border-ink bg-white px-3 font-bold text-ink"
+                  >
+                    End session
+                  </button>
+                </>
+              ) : (
+                <span>
+                  15 minutes are up. Answer {MIN_DAILY_ANSWERS - answered} more for today to count, or keep going.
+                </span>
+              )}
+            </div>
           )}
         </div>
       </header>
@@ -88,16 +104,18 @@ function SessionHeader({ index, total, seconds, onQuit }) {
 }
 
 // Board 18
-function QuitSheet({ answered, total, onKeepGoing, onQuit }) {
+function QuitSheet({ answered, total, onKeepGoing, onQuit, onEnd }) {
   const left = total - answered
+  const canEnd = answered >= MIN_DAILY_ANSWERS
   return (
     <Sheet labelledBy="quit-title" describedBy="quit-desc" onClose={onKeepGoing}>
       <h2 id="quit-title" className="font-display text-[30px] leading-[1.08] font-black tracking-[-0.02em]">
-        Quit today’s session?
+        {canEnd ? 'End today’s session?' : 'Quit today’s session?'}
       </h2>
       <p id="quit-desc" className="mt-2.5 text-[17px] leading-normal">
-        You’ve answered {answered} of {total}. They’re saved, and you can pick up from Home any time today. Today counts
-        toward your streak once you finish.
+        {canEnd
+          ? `You’ve answered ${answered} of ${total}. That’s enough for today to count.`
+          : `You’ve answered ${answered} of ${total}. They’re saved, and you can pick up from Home any time today. Today counts once you’ve answered ${MIN_DAILY_ANSWERS}.`}
       </p>
       <div className="mt-3.5 flex items-center gap-2.5 rounded-xl bg-page p-3">
         <ClockIcon size={20} />
@@ -108,9 +126,15 @@ function QuitSheet({ answered, total, onKeepGoing, onQuit }) {
       <button type="button" onClick={onKeepGoing} autoFocus className={`${PRIMARY} mt-[18px]`}>
         Keep going
       </button>
-      <button type="button" onClick={onQuit} className={`${SECONDARY} mt-2.5`}>
-        Quit session
-      </button>
+      {canEnd ? (
+        <button type="button" onClick={onEnd} className={`${SECONDARY} mt-2.5`}>
+          End and count today
+        </button>
+      ) : (
+        <button type="button" onClick={onQuit} className={`${SECONDARY} mt-2.5`}>
+          Quit session
+        </button>
+      )}
     </Sheet>
   )
 }
@@ -273,6 +297,9 @@ export default function Session() {
   const sessionId = useRef(null)
   const starting = useRef(null)
   const dismissed = useRef(new Set())
+  // Every answer given in this session, for ending it early.
+  const given = useRef([])
+  const { timeZone: tz } = useAuth()
   const seconds = useSessionClock(sessionId, plan?.initialSeconds ?? 0, Boolean(plan) && !results)
 
   useEffect(() => {
@@ -284,8 +311,15 @@ export default function Session() {
     setFinishError(null)
     sessionId.current = null
     starting.current = null
-    const since = startOfDay(new Date()).toISOString()
-    Promise.all([loadContent(), loadMyHistory(), loadMySessions(), fresh || round > 0 ? null : loadOpenSession(since)])
+    given.current = []
+    const since = startOfDay(new Date(), tz).toISOString()
+    Promise.all([loadContent(), loadMyHistory()])
+      .then(async ([content, history]) => {
+        // A session whose final save failed still counts.
+        await completeFinishedSessions(history, tz)
+        const [sessions, open] = await Promise.all([loadMySessions(), fresh || round > 0 ? null : loadOpenSession(since)])
+        return [content, history, sessions, open]
+      })
       .then(([content, history, sessions, open]) => {
         if (cancelled) return
         const ranked = rankUnits(unitStats(content.units, history))
@@ -315,6 +349,7 @@ export default function Session() {
               return { question: q, chosenIndex: h.chosen_index, isCorrect: h.is_correct }
             })
           sessionId.current = open.id
+          given.current = [...initialResults]
           setAnsweredCount(initialResults.length)
           // History before this session, for the "seen every question" note.
           const before = history.filter((h) => h.session_id !== open.id)
@@ -359,15 +394,20 @@ export default function Session() {
     }
   }
 
+  // From 10 answers a student may stop and still have today count.
+  const endEarly = () => {
+    if (given.current.length >= MIN_DAILY_ANSWERS) finish([...given.current])
+  }
+
   if (error) return <ErrorScreen error={error} onRetry={() => setRound((r) => r + 1)} />
   if (!plan) return <Loading label="Picking today’s questions…" />
 
   if (results) {
     const now = new Date()
-    const before = completedDays(plan.sessions)
-    const countsToday = !score ? false : !before.has(dayKey(now))
+    const before = completedDays(plan.sessions, tz)
+    const countsToday = !score ? false : !before.has(dayKey(now, tz))
     const after = new Set(before)
-    if (score) after.add(dayKey(now))
+    if (score) after.add(dayKey(now, tz))
     const priorDaily = plan.sessions.filter((s) => s.kind === 'daily' && s.num_questions > 0)
     const bestBefore = priorDaily.length ? Math.max(...priorDaily.map((s) => percent(s.num_correct, s.num_questions))) : null
     return (
@@ -377,8 +417,8 @@ export default function Session() {
         focus={plan.focus}
         score={score}
         seconds={seconds}
-        streak={currentStreak(after, now)}
-        streakBefore={currentStreak(before, now)}
+        streak={currentStreak(after, now, tz)}
+        streakBefore={currentStreak(before, now, tz)}
         countsToday={countsToday}
         bestBefore={bestBefore}
         finishError={finishError}
@@ -397,7 +437,9 @@ export default function Session() {
       index={index}
       total={total}
       seconds={seconds}
+      answered={answeredCount}
       onQuit={() => (answeredCount > 0 ? setQuitOpen(true) : navigate('/study'))}
+      onEnd={endEarly}
     />
   )
 
@@ -434,7 +476,10 @@ export default function Session() {
         onAnswer={async (question, chosenIndex) => {
           const id = await ensureSession()
           await recordAnswer(id, question.id, chosenIndex)
-          setAnsweredCount((n) => n + 1)
+          if (!given.current.some((r) => r.question.id === question.id)) {
+            given.current.push({ question, chosenIndex, isCorrect: chosenIndex === question.answer_index })
+          }
+          setAnsweredCount(given.current.length)
         }}
         onFinish={finish}
       />
@@ -446,6 +491,10 @@ export default function Session() {
           onQuit={() => {
             setQuitOpen(false)
             navigate('/study')
+          }}
+          onEnd={() => {
+            setQuitOpen(false)
+            endEarly()
           }}
         />
       )}

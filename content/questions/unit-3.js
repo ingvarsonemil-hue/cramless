@@ -4,7 +4,7 @@ export default [
   {
     id: 'u3-proclamation',
     intro: 'Royal Proclamation issued by King George III, 1763',
-    body: '“We do further declare it to be Our Royal Will and Pleasure … to reserve under our Sovereignty, Protection, and Dominion, for the use of the said Indians, all the Lands and Territories lying to the Westward of the Sources of the Rivers which fall into the Sea from the West and North West.”',
+    body: '“We do further declare it to be Our Royal Will and Pleasure … to reserve under our Sovereignty, Protection, and Dominion, for the use of the said Indians, … all the Lands and Territories lying to the Westward of the Sources of the Rivers which fall into the Sea from the West and North West.”',
     citation: 'Royal Proclamation of 1763',
     questions: [
       {

@@ -6,6 +6,7 @@ import Diagnostic from './Diagnostic.jsx'
 import Home from './Home.jsx'
 import Login, { LinkExpired, LoggingIn } from './Login.jsx'
 import Session from './Session.jsx'
+import { resolveTimeZone } from './api.js'
 import { syncLocalDiagnostic } from './sync.js'
 import { AuthContext, H1, Loading, navigate, NotFound, Page, useLocation } from './ui.jsx'
 
@@ -45,6 +46,7 @@ export default function StudyApp() {
   const [session, setSession] = useState(undefined)
   const [syncState, setSyncState] = useState(null)
   const [showExpired, setShowExpired] = useState(linkFailed)
+  const [timeZone, setTimeZone] = useState(null)
 
   useEffect(() => {
     document.title = `${TITLES[path] ?? 'Page not found'}: Cramless`
@@ -61,7 +63,10 @@ export default function StudyApp() {
   // Once logged in, save any diagnostic taken on this phone.
   const userId = session?.user?.id
   useEffect(() => {
-    if (!userId) return
+    if (!userId) {
+      setTimeZone(null)
+      return
+    }
     setSyncState('syncing')
     // Let Supabase finish its own login work before making requests.
     const t = setTimeout(() => {
@@ -69,6 +74,7 @@ export default function StudyApp() {
         () => setSyncState('done'),
         () => setSyncState('error'),
       )
+      resolveTimeZone().then(setTimeZone)
     }, 0)
     return () => clearTimeout(t)
   }, [userId])
@@ -86,6 +92,8 @@ export default function StudyApp() {
   else if (showExpired && !session) screen = <LinkExpired onDone={() => setShowExpired(false)} />
   else if (arrivedFromLink && (session === undefined || syncState === 'syncing')) screen = <LoggingIn saving={syncState === 'syncing'} />
   else if (session === undefined || (PRIVATE.has(path) && !session) || (path === '/login' && session)) screen = <Loading />
+  // Streaks and "today" need the student's saved time zone.
+  else if (PRIVATE.has(path) && !timeZone) screen = <Loading />
   else if (path === '/diagnostic') screen = <Diagnostic />
   else if (path === '/login') screen = <Login />
   else if (path === '/study') screen = <Home syncState={syncState} />
@@ -94,5 +102,5 @@ export default function StudyApp() {
   else if (path === '/account/deleted') screen = <AccountDeleted />
   else if (path === '/admin') screen = <Admin />
 
-  return <AuthContext.Provider value={{ session }}>{screen}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ session, timeZone }}>{screen}</AuthContext.Provider>
 }

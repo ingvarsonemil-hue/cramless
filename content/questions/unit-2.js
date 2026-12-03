@@ -42,7 +42,7 @@ export default [
           'Nathaniel Bacon, who led a rebellion in Virginia',
         ],
         answer: 'A',
-        explanation: 'Hutchinson was banished from Massachusetts Bay in 1638 for challenging the authority of Puritan ministers.',
+        explanation: 'Hutchinson was tried and banished from Massachusetts Bay in 1637 for challenging the authority of Puritan ministers.',
       },
     ],
   },
@@ -125,7 +125,7 @@ export default [
     questions: [
       {
         id: 'u2-q09',
-        prompt: 'The passengers who were “sold on arrival” were most likely',
+        prompt: 'The passengers Mittelberger says were sold on arrival were most likely',
         choices: [
           'enslaved Africans',
           'indentured servants working off the cost of their passage',

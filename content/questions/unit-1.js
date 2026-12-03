@@ -16,8 +16,8 @@
 export default [
   {
     id: 'u1-columbus',
-    intro: 'Christopher Columbus, journal entry about the Taíno people he met, October 1492',
-    body: '“They ought to be good servants and of good skill, for I see that they repeat very quickly all that is said to them; and I believe that they would easily be made Christians, as it appeared to me that they had no creed.”',
+    intro: 'Christopher Columbus, journal entry about the Taíno people he met, 11 October 1492',
+    body: '“They should be good servants and intelligent, for I observed that they quickly took in what was said to them, and I believe that they would easily be made Christians, as it appeared to me that they had no religion.”',
     citation: 'The Journal of Christopher Columbus, translated by Clements R. Markham (1893)',
     questions: [
       {
@@ -63,7 +63,7 @@ export default [
     id: 'u1-las-casas',
     intro: 'Bartolomé de las Casas, Spanish priest and former encomienda holder, 1542',
     body: '“Into these sheep, so gentle and endowed by their Maker and Creator with so many qualities, the Spaniards entered as soon as they knew them, like wolves, tigers, and lions which had been starving for many days.”',
-    citation: 'Bartolomé de las Casas, A Short Account of the Destruction of the Indies (1542), public-domain English translation',
+    citation: 'Bartolomé de las Casas, A Short Account of the Destruction of the Indies (finished December 1542, printed 1552), public-domain English translation',
     questions: [
       {
         id: 'u1-q04',
@@ -75,7 +75,7 @@ export default [
           'support the transfer of Caribbean colonies to France',
         ],
         answer: 'B',
-        explanation: 'Las Casas wrote to the Crown to expose abuses. His work helped lead to the New Laws of 1542, which limited the encomienda.',
+        explanation: 'Las Casas wrote to expose abuses and pressed the Crown to stop them. His advocacy at court helped bring about the New Laws of November 1542, which limited the encomienda. He finished this account a month later; it was printed in 1552.',
       },
       {
         id: 'u1-q05',

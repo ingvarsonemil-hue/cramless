@@ -178,7 +178,7 @@ export default [
           'unanimous support for expanding federal programs',
         ],
         answer: 'A',
-        explanation: 'Nixon appealed to a “silent majority” tired of protest, unrest and federal spending.',
+        explanation: 'Nixon won in 1968 by appealing to voters tired of protest, unrest and federal spending. In 1969 he called them the “silent majority.”',
       },
     ],
   },

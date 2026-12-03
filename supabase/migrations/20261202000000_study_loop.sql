@@ -10,20 +10,27 @@
 -- * admins has RLS on and no policies, so no client can read or change it.
 --   Add admins in the Supabase SQL editor (see README).
 -- * Weekly actives are exposed to the browser only through
---   admin_weekly_actives(), which checks the caller is in admins.
+--   admin functions that check the caller is in admins (see the
+--   20261203000000 migration).
+--
+-- Safe to run again: tables and indexes use "if not exists", policies and
+-- triggers are dropped and re-created. Trigger functions that later
+-- migrations replace (handle_new_user, grade_answer, score_session) are only
+-- created here when missing, so running this file again never undoes those
+-- later fixes. To rebuild everything, run every migration in order.
 
 -- ---------------------------------------------------------------------------
 -- Content
 -- ---------------------------------------------------------------------------
 
-create table public.units (
+create table if not exists public.units (
   id smallint primary key check (id between 1 and 9),
   title text not null,
   period text not null,
   exam_weight text not null
 );
 
-create table public.stimuli (
+create table if not exists public.stimuli (
   id text primary key,
   unit_id smallint not null references public.units (id),
   intro text,
@@ -31,7 +38,7 @@ create table public.stimuli (
   citation text not null
 );
 
-create table public.questions (
+create table if not exists public.questions (
   id text primary key,
   unit_id smallint not null references public.units (id),
   stimulus_id text not null references public.stimuli (id),
@@ -43,14 +50,17 @@ create table public.questions (
   in_diagnostic boolean not null default false
 );
 
-create index questions_unit_idx on public.questions (unit_id);
+create index if not exists questions_unit_idx on public.questions (unit_id);
 
 alter table public.units enable row level security;
 alter table public.stimuli enable row level security;
 alter table public.questions enable row level security;
 
+drop policy if exists "Content is public" on public.units;
 create policy "Content is public" on public.units for select to anon, authenticated using (true);
+drop policy if exists "Content is public" on public.stimuli;
 create policy "Content is public" on public.stimuli for select to anon, authenticated using (true);
+drop policy if exists "Content is public" on public.questions;
 create policy "Content is public" on public.questions for select to anon, authenticated using (true);
 
 revoke insert, update, delete, truncate on public.units, public.stimuli, public.questions from anon, authenticated;
@@ -59,7 +69,7 @@ revoke insert, update, delete, truncate on public.units, public.stimuli, public.
 -- Students
 -- ---------------------------------------------------------------------------
 
-create table public.profiles (
+create table if not exists public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   age_13_confirmed_at timestamptz,
   created_at timestamptz not null default now()
@@ -67,6 +77,7 @@ create table public.profiles (
 
 alter table public.profiles enable row level security;
 
+drop policy if exists "Students read their own profile" on public.profiles;
 create policy "Students read their own profile" on public.profiles
   for select to authenticated using (user_id = (select auth.uid()));
 
@@ -75,6 +86,11 @@ revoke all on public.profiles from anon;
 revoke insert, update, delete, truncate on public.profiles from authenticated;
 
 -- The login form sends age_13_confirmed in the sign-up metadata.
+-- Created only when missing: a later migration replaces this function.
+do $guard$
+begin
+  if to_regprocedure('public.handle_new_user()') is null then
+    execute $create$
 create function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -89,13 +105,18 @@ begin
   );
   return new;
 end;
-$$;
+$$
+    $create$;
+  end if;
+end
+$guard$;
 
+drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
-create table public.study_sessions (
+create table if not exists public.study_sessions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   kind text not null check (kind in ('diagnostic', 'daily')),
@@ -105,10 +126,10 @@ create table public.study_sessions (
   num_correct smallint not null default 0
 );
 
-create index study_sessions_user_idx on public.study_sessions (user_id, started_at desc);
-create index study_sessions_completed_idx on public.study_sessions (completed_at) where completed_at is not null;
+create index if not exists study_sessions_user_idx on public.study_sessions (user_id, started_at desc);
+create index if not exists study_sessions_completed_idx on public.study_sessions (completed_at) where completed_at is not null;
 
-create table public.answers (
+create table if not exists public.answers (
   id bigint generated always as identity primary key,
   session_id uuid not null references public.study_sessions (id) on delete cascade,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -120,22 +141,27 @@ create table public.answers (
   unique (session_id, question_id)
 );
 
-create index answers_user_idx on public.answers (user_id, answered_at desc);
+create index if not exists answers_user_idx on public.answers (user_id, answered_at desc);
 
 alter table public.study_sessions enable row level security;
 alter table public.answers enable row level security;
 
+drop policy if exists "Students read their own sessions" on public.study_sessions;
 create policy "Students read their own sessions" on public.study_sessions
   for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "Students start their own sessions" on public.study_sessions;
 create policy "Students start their own sessions" on public.study_sessions
   for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "Students finish their own sessions" on public.study_sessions;
 create policy "Students finish their own sessions" on public.study_sessions
   for update to authenticated
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
+drop policy if exists "Students read their own answers" on public.answers;
 create policy "Students read their own answers" on public.answers
   for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "Students answer in their own sessions" on public.answers;
 create policy "Students answer in their own sessions" on public.answers
   for insert to authenticated with check (
     user_id = (select auth.uid())
@@ -153,6 +179,11 @@ revoke all on public.study_sessions, public.answers from anon;
 
 -- Grading happens in the database, so a client cannot mark its own answer
 -- correct or file it under another unit.
+-- Created only when missing: a later migration replaces this function.
+do $guard$
+begin
+  if to_regprocedure('public.grade_answer()') is null then
+    execute $create$
 create function public.grade_answer()
 returns trigger
 language plpgsql
@@ -171,14 +202,24 @@ begin
   new.answered_at := now();
   return new;
 end;
-$$;
+$$
+    $create$;
+  end if;
+end
+$guard$;
 
+drop trigger if exists grade_answer on public.answers;
 create trigger grade_answer
   before insert on public.answers
   for each row execute function public.grade_answer();
 
 -- When a session is completed, its score is counted from its answers.
 -- A session can be completed once, and only once it has at least one answer.
+-- Created only when missing: a later migration replaces this function.
+do $guard$
+begin
+  if to_regprocedure('public.score_session()') is null then
+    execute $create$
 create function public.score_session()
 returns trigger
 language plpgsql
@@ -202,15 +243,20 @@ begin
   new.completed_at := least(now(), greatest(new.completed_at, new.started_at));
   return new;
 end;
-$$;
+$$
+    $create$;
+  end if;
+end
+$guard$;
 
+drop trigger if exists score_session on public.study_sessions;
 create trigger score_session
   before update on public.study_sessions
   for each row execute function public.score_session();
 
 -- Clients may backdate started_at only for a diagnostic taken before login,
 -- and only by up to 30 days.
-create function public.check_session_start()
+create or replace function public.check_session_start()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -226,13 +272,14 @@ begin
 end;
 $$;
 
+drop trigger if exists check_session_start on public.study_sessions;
 create trigger check_session_start
   before insert on public.study_sessions
   for each row execute function public.check_session_start();
 
 -- Per-unit progress for the logged-in student. security_invoker makes the
 -- view run with the caller's rights, so RLS on answers still applies.
-create view public.my_unit_progress
+create or replace view public.my_unit_progress
 with (security_invoker = true)
 as
 select
@@ -251,32 +298,17 @@ grant select on public.my_unit_progress to authenticated;
 -- Admin: weekly active students
 -- ---------------------------------------------------------------------------
 
-create table public.admins (
+create table if not exists public.admins (
   email text primary key check (email = lower(email))
 );
 
 alter table public.admins enable row level security;
 revoke all on public.admins from anon, authenticated;
 
--- One row per week (weeks start Monday, UTC). A student is active in a week
--- if they completed at least one session in it. Query this in the Supabase
--- SQL editor; it is not readable from the browser.
-create view public.weekly_actives
-with (security_invoker = true)
-as
-select
-  date_trunc('week', completed_at)::date as week_start,
-  count(distinct user_id)::int as active_students,
-  count(distinct user_id) filter (where kind = 'daily')::int as daily_session_students,
-  count(*)::int as completed_sessions
-from public.study_sessions
-where completed_at is not null
-group by 1
-order by 1 desc;
+-- The weekly_actives view and admin functions are in the 20261203000000
+-- migration, which replaced the first versions.
 
-revoke all on public.weekly_actives from anon, authenticated;
-
-create function public.is_admin()
+create or replace function public.is_admin()
 returns boolean
 language sql
 stable
@@ -293,55 +325,6 @@ $$;
 
 revoke execute on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
-
-create function public.admin_weekly_actives(weeks int default 12)
-returns table (
-  week_start date,
-  active_students int,
-  daily_session_students int,
-  completed_sessions int
-)
-language plpgsql
-stable
-security definer
-set search_path = ''
-as $$
-begin
-  if not public.is_admin() then
-    raise exception 'Not authorized' using errcode = '42501';
-  end if;
-  return query
-    select w.week_start, w.active_students, w.daily_session_students, w.completed_sessions
-    from public.weekly_actives w
-    order by w.week_start desc
-    limit greatest(1, least(weeks, 104));
-end;
-$$;
-
--- Anyone active in the last 7 days, counted right now.
-create function public.admin_active_last_7_days()
-returns int
-language plpgsql
-stable
-security definer
-set search_path = ''
-as $$
-begin
-  if not public.is_admin() then
-    raise exception 'Not authorized' using errcode = '42501';
-  end if;
-  return (
-    select count(distinct user_id)::int
-    from public.study_sessions
-    where completed_at >= now() - interval '7 days'
-  );
-end;
-$$;
-
-revoke execute on function public.admin_weekly_actives(int) from public, anon;
-grant execute on function public.admin_weekly_actives(int) to authenticated;
-revoke execute on function public.admin_active_last_7_days() from public, anon;
-grant execute on function public.admin_active_last_7_days() to authenticated;
 
 -- Trigger functions are not meant to be called directly.
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
