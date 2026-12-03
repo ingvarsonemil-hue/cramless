@@ -95,3 +95,11 @@ test('unit coverage counts seen questions by their latest answer', async () => {
   ]
   assert.deepEqual(unitCoverage(questions, history, 5), { total: 15, seen: 2, lastRight: 1, lastWrong: 1 })
 })
+
+test('unit tone: all wrong, partly right, all right', async () => {
+  const { unitTone } = await import('./plan.js')
+  assert.equal(unitTone({ attempted: 2, correct: 0 }), 'wrong')
+  assert.equal(unitTone({ attempted: 2, correct: 1 }), 'partial')
+  assert.equal(unitTone({ attempted: 2, correct: 2 }), 'right')
+  assert.equal(unitTone({ attempted: 0, correct: 0 }), null)
+})

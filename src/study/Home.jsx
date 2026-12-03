@@ -15,7 +15,7 @@ import {
   weekStrip,
 } from './days.js'
 import { CalendarIcon, CheckIcon, CloseIcon, FlameIcon } from './icons.jsx'
-import { biggestImprovement, DAILY_QUESTIONS, percent, rankUnits, unitMoves, unitStats, WEAK_UNIT_COUNT } from './plan.js'
+import { biggestImprovement, DAILY_QUESTIONS, percent, rankUnits, unitMoves, unitStats, unitTone, WEAK_UNIT_COUNT } from './plan.js'
 import {
   Bar,
   CARD,
@@ -144,7 +144,7 @@ function UnitProgress({ data, focusIds, mode = 'percent' }) {
               <span>
                 <strong>Unit {s.unitId}</strong> <span className="text-muted">{s.unit.period}</span>
               </span>
-              <strong className={mode === 'count' && s.attempted && s.correct < s.attempted ? 'text-alarm-text' : ''}>
+              <strong className={mode !== 'count' ? '' : unitTone(s) === 'wrong' ? 'text-alarm-text' : unitTone(s) === 'partial' ? 'text-partial' : ''}>
                 {mode === 'count' ? (s.attempted ? `${s.correct}/${s.attempted}` : '–') : pct === null ? '–' : `${pct}%`}
               </strong>
             </div>

@@ -7,7 +7,7 @@ import {
   writeDiagnosticProgress,
   writeLocalDiagnostic,
 } from './localDiagnostic.js'
-import { diagnosticQuestions, weakUnitsFromDiagnostic } from './plan.js'
+import { diagnosticQuestions, unitTone, WEAK_UNIT_COUNT, weakUnitsFromDiagnostic } from './plan.js'
 import Quiz from './Quiz.jsx'
 import { saveDiagnosticToAccount } from './sync.js'
 import {
@@ -49,7 +49,7 @@ function Intro({ count, onStart }) {
   return (
     <Page>
       <p className="font-semibold text-muted">Free APUSH diagnostic</p>
-      <h1 className={`${H1_BIG} mt-1.5`}>Find your weakest units.</h1>
+      <h1 className={`${H1_BIG} mt-1.5`}>Find where to start.</h1>
       <p className="mt-3.5 text-lg leading-[1.45]">Answer {count} questions for a quick first read on which units to practice first.</p>
       <ul className="mt-7 grid list-none gap-2.5 p-0">
         <Feature icon={<ClockIcon />} title="About 10 minutes" detail="One question per screen" />
@@ -178,6 +178,9 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
   const weakIds = new Set(weak.map((s) => s.unitId))
   const rightUnits = units.filter((u) => !weakIds.has(u.id) && answers.some((a) => a.unit_id === u.id))
   const correct = results.filter((r) => r.isCorrect).length
+  const [showAll, setShowAll] = useState(false)
+  const shown = showAll ? weak : weak.slice(0, WEAK_UNIT_COUNT)
+  const hidden = weak.length - WEAK_UNIT_COUNT
   const focus = weak.slice(0, 3).map((s) => s.unitId)
   const focusText = focus.length > 1 ? `${focus.slice(0, -1).join(', ')} and ${focus.at(-1)}` : focus[0]
 
@@ -199,10 +202,12 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
         <>
           <h2 className={`${H2} mt-7`}>Where to start</h2>
           <p className="mt-1 text-[15px] leading-snug text-muted">The units you missed. We’ll start your practice here.</p>
-          <ol className="mt-3.5 grid list-none gap-2.5 p-0">
-            {weak.map((s, i) => (
+          <ol id="where-to-start" className="mt-3.5 grid list-none gap-2.5 p-0">
+            {shown.map((s, i) => (
               <li key={s.unitId} className={`${CARD} flex items-center gap-3.5 rounded-xl p-3.5`}>
-                <span className="w-5 font-display text-[30px] font-black text-alarm-text">{i + 1}</span>
+                <span className={`w-5 font-display text-[30px] font-black ${unitTone(s) === 'partial' ? 'text-partial' : 'text-alarm-text'}`}>
+                  {i + 1}
+                </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block text-[17px]">
                     Unit {s.unitId} · {s.unit.period}
@@ -214,6 +219,17 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
               </li>
             ))}
           </ol>
+          {hidden > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              aria-expanded={showAll}
+              aria-controls="where-to-start"
+              className="mt-1 min-h-12 cursor-pointer border-0 bg-transparent px-0 font-semibold text-ink underline underline-offset-4"
+            >
+              {showAll ? 'Show fewer' : `Show all ${weak.length}`}
+            </button>
+          )}
         </>
       ) : (
         <>

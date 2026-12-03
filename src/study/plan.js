@@ -33,6 +33,10 @@ export const rankUnits = (stats) =>
   })
 
 // Units the student missed at least one question in, weakest first.
+// 'wrong' (none right), 'partial' (some right) or 'right'. null if unanswered.
+export const unitTone = ({ attempted, correct }) =>
+  !attempted ? null : correct === 0 ? 'wrong' : correct < attempted ? 'partial' : 'right'
+
 export const weakUnitsFromDiagnostic = (units, answers) =>
   rankUnits(unitStats(units, answers)).filter((s) => s.attempted > 0 && s.correct < s.attempted)
 

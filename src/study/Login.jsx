@@ -85,6 +85,17 @@ function CodeStep({ email, onChangeEmail }) {
     }
   }
 
+  // A paste replaces whatever is in the box, so "123 456" or "123-456"
+  // pasted over an old code still gives the new one.
+  const onPaste = (event) => {
+    const pasted = normalizeCode(event.clipboardData?.getData('text'))
+    if (!pasted) return
+    event.preventDefault()
+    setDigits(pasted)
+    setError(null)
+    if (pasted.length === CODE_LENGTH) verify(pasted)
+  }
+
   const onChange = (event) => {
     const next = normalizeCode(event.target.value)
     setDigits(next)
@@ -139,6 +150,7 @@ function CodeStep({ email, onChangeEmail }) {
           enterKeyHint="go"
           value={formatCode(digits)}
           onChange={onChange}
+          onPaste={onPaste}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
           className={`${INPUT} h-[60px] font-mono text-[28px] font-bold tracking-[0.2em]`}

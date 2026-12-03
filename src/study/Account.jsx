@@ -153,7 +153,7 @@ export function AccountDeleted() {
       </IconTile>
       <h1 className={`${H1} mt-[18px]`}>Your account is deleted.</h1>
       <p className="mt-3 text-lg leading-[1.45]">
-        Your email and all your answers are gone from our database. We also cleared your results from this phone.
+        Your email and all your answers are gone from our database. We also cleared your results from this device.
       </p>
       <p className="mt-3 leading-normal text-muted">
         Questions about your data? Email{' '}
