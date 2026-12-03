@@ -62,7 +62,7 @@ The build adds your Supabase URL to the Content-Security-Policy automatically. I
 
 Every "email me a code" request (first send, "Send a new code", and the expired-link screen) carries a Turnstile token. Supabase checks it with the secret key.
 
-- The **site key** is public. Put it in `VITE_TURNSTILE_SITE_KEY` (Netlify environment variables, and `.env.local` if you test locally).
+- The **site key** is public. It is committed in `.env.production` as `VITE_TURNSTILE_SITE_KEY`, because Netlify forces that variable to be secret, which hides it from local builds. Production builds (`vite build`) read it from there.
 - The **secret key** goes only in Supabase: Authentication > Bot and Abuse Protection > Enable CAPTCHA protection > Turnstile. Never in the repo or in Netlify.
 - Order matters. Deploy a build that has the site key first, then turn captcha on in Supabase. Once it is on, any build without the site key can't send login codes.
 - The widget's hostname list must include every address that shows login: `trycramless.com` (covers `www.`) and each Netlify draft alias such as `study-loop-v1--trycramless.netlify.app`. Random draft addresses like `<hash>--trycramless.netlify.app` aren't covered, so deploy drafts with `--alias`.
