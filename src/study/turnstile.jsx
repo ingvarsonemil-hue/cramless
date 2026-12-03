@@ -12,7 +12,7 @@ const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render
 const LOAD_TIMEOUT_MS = 15000
 const TOKEN_TIMEOUT_MS = 30000
 const SECONDARY_SMALL =
-  'press inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-ink bg-white px-2 text-[15px] font-bold text-ink'
+  'press inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-ink bg-white px-2 text-[15px] font-semibold text-ink'
 
 export class CaptchaError extends Error {}
 
@@ -148,12 +148,12 @@ export function CaptchaBox({ captcha }) {
     <>
       <div ref={captcha.boxRef} className="mt-3 empty:mt-0" />
       {captcha.status === 'error' && (
-        <div role="alert" className="mt-3 rounded-xl bg-alarm-soft p-3.5 text-alarm-deep">
+        <div role="alert" className="mt-3 rounded-xl bg-alarm-soft p-4 text-alarm-deep">
           <p className="text-[15px] leading-[1.45] font-semibold">
             The spam check that protects login didn’t load. Check your connection, then try again. On school Wi-Fi?
             Try cell data.
           </p>
-          <button type="button" onClick={captcha.retry} className={`${SECONDARY_SMALL} mt-2.5`}>
+          <button type="button" onClick={captcha.retry} className={`${SECONDARY_SMALL} mt-3`}>
             Try again
           </button>
         </div>

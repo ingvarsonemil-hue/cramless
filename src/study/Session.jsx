@@ -53,7 +53,7 @@ function SessionHeader({ index, total, seconds, answered, onQuit, onEnd }) {
     <>
       {!online && <OfflineBanner />}
       <header className="sticky top-0 z-10 border-b border-ink/20 bg-page">
-        <div className="mx-auto w-full max-w-xl px-4 pt-1.5 pb-3">
+        <div className="mx-auto w-full max-w-xl px-4 pt-2 pb-3">
           <div className="flex h-12 items-center justify-between">
             <button
               type="button"
@@ -63,11 +63,11 @@ function SessionHeader({ index, total, seconds, answered, onQuit, onEnd }) {
             >
               <CloseIcon size={22} />
             </button>
-            <span className="font-bold">
+            <span className="font-semibold">
               Question {index + 1} of {total}
             </span>
             <span
-              className="flex items-center gap-1.5 rounded-full border-[1.5px] border-ink/15 bg-white px-2.5 py-1 text-sm font-bold tabular-nums"
+              className="flex items-center gap-2 rounded-full border-[1.5px] border-ink/15 bg-white px-3 py-1 text-sm font-semibold tabular-nums"
               aria-label={`${clock(seconds)} so far`}
             >
               <ClockIcon size={16} />
@@ -78,14 +78,14 @@ function SessionHeader({ index, total, seconds, answered, onQuit, onEnd }) {
             <div className="h-full rounded-full bg-blue" style={{ width: `${(index / total) * 100}%` }} />
           </div>
           {over && (
-            <div role="status" className="mt-2.5 flex items-center gap-3 rounded-lg bg-marker px-3 py-2 text-[15px] font-semibold">
+            <div role="status" className="mt-3 flex items-center gap-3 rounded-lg bg-marker px-3 py-2 text-[15px] font-semibold">
               {answered >= MIN_DAILY_ANSWERS ? (
                 <>
                   <span className="flex-1">15 minutes are up. End here and today counts, or keep going.</span>
                   <button
                     type="button"
                     onClick={onEnd}
-                    className="min-h-12 shrink-0 cursor-pointer rounded-lg border-2 border-ink bg-white px-3 font-bold text-ink"
+                    className="min-h-12 shrink-0 cursor-pointer rounded-lg border-2 border-ink bg-white px-3 font-semibold text-ink"
                   >
                     End session
                   </button>
@@ -112,26 +112,26 @@ function QuitSheet({ answered, total, onKeepGoing, onQuit, onEnd }) {
       <h2 id="quit-title" className="font-display text-[30px] leading-[1.08] font-black tracking-[-0.02em]">
         {canEnd ? 'End today’s session?' : 'Quit today’s session?'}
       </h2>
-      <p id="quit-desc" className="mt-2.5 text-[17px] leading-normal">
+      <p id="quit-desc" className="mt-3 text-[17px] leading-normal">
         {canEnd
           ? `You’ve answered ${answered} of ${total}. That’s enough for today to count.`
           : `You’ve answered ${answered} of ${total}. They’re saved, and you can pick up from Home any time today. Today counts once you’ve answered ${MIN_DAILY_ANSWERS}.`}
       </p>
-      <div className="mt-3.5 flex items-center gap-2.5 rounded-xl bg-page p-3">
+      <div className="mt-4 flex items-center gap-3 rounded-xl bg-page p-3">
         <ClockIcon size={20} />
         <span className="text-[15px]">
           About {left} {left === 1 ? 'minute' : 'minutes'} left to finish.
         </span>
       </div>
-      <button type="button" onClick={onKeepGoing} autoFocus className={`${PRIMARY} mt-[18px]`}>
+      <button type="button" onClick={onKeepGoing} autoFocus className={`${PRIMARY} mt-5`}>
         Keep going
       </button>
       {canEnd ? (
-        <button type="button" onClick={onEnd} className={`${SECONDARY} mt-2.5`}>
+        <button type="button" onClick={onEnd} className={`${SECONDARY} mt-3`}>
           End and count today
         </button>
       ) : (
-        <button type="button" onClick={onQuit} className={`${SECONDARY} mt-2.5`}>
+        <button type="button" onClick={onQuit} className={`${SECONDARY} mt-3`}>
           Quit session
         </button>
       )}
@@ -145,25 +145,25 @@ function SeenEveryQuestion({ header, unit, coverage, onContinue }) {
     <div className="flex min-h-svh flex-col">
       {header}
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pt-7 pb-6">
-        <div className="flex size-14 items-center justify-center rounded-[14px] bg-marker">
+        <div className="flex size-14 items-center justify-center rounded-[14px] border-[1.5px] border-ink/20 bg-white">
           <RepeatIcon size={30} />
         </div>
-        <h1 className="mt-[18px] font-display text-[36px] leading-[1.05] font-black tracking-[-0.03em]">
-          You’ve seen every Unit {unit.id} question.
+        <h1 className="mt-5 font-display text-[36px] leading-[1.05] font-black tracking-[-0.03em]">
+          You’ve seen every Unit {unit.id} question
         </h1>
         <p className="mt-3 text-[17px] leading-normal">
           That’s all {coverage.total}. From now on, Unit {unit.id} questions are repeats, starting with the ones you got wrong.
         </p>
-        <section className={`${CARD} mt-5 rounded-xl p-3.5`}>
+        <section className={`${CARD} mt-5 rounded-xl p-4`}>
           <div className="flex items-baseline justify-between">
             <strong>
               Unit {unit.id} · {unit.period}
             </strong>
-            <span className="font-bold">
+            <span className="font-semibold">
               {coverage.lastRight} of {coverage.total} right
             </span>
           </div>
-          <div className="mt-2.5">
+          <div className="mt-3">
             <Segments
               total={coverage.total}
               filled={coverage.lastRight}
@@ -171,7 +171,7 @@ function SeenEveryQuestion({ header, unit, coverage, onContinue }) {
               label={`${coverage.lastRight} right, ${coverage.lastWrong} wrong`}
             />
           </div>
-          <p className="mt-2.5 text-[15px] text-muted">
+          <p className="mt-3 text-[15px] text-muted">
             Next: {coverage.lastWrong > 0 ? `the ${coverage.lastWrong} you missed, then ` : ''}the ones you saw longest ago.
           </p>
         </section>
@@ -201,7 +201,7 @@ function Summary({ results, units, focus, score, seconds, streak, streakBefore, 
   return (
     <Page>
       {finishError && (
-        <div role="alert" className="mb-4 rounded-xl bg-alarm-soft p-3.5 text-alarm-deep">
+        <div role="alert" className="mb-4 rounded-xl bg-alarm-soft p-4 text-alarm-deep">
           <p className="font-semibold">Your session didn’t finish saving, so it won’t count yet.</p>
           <button type="button" onClick={onRetry} className={`${SECONDARY} mt-3 h-12`}>
             Try again
@@ -209,18 +209,18 @@ function Summary({ results, units, focus, score, seconds, streak, streakBefore, 
         </div>
       )}
       <p className="font-semibold text-muted">Session done · {clock(seconds)}</p>
-      <h1 className="mt-1 font-display text-[48px] leading-none font-black tracking-[-0.03em]">
+      <h1 className="mt-1 font-display text-[48px] leading-none font-black tracking-[-0.03em] tabular-nums">
         <span className="bg-marker px-1">
           {correct} of {total}
         </span>{' '}
         right
       </h1>
-      <p className="mt-2.5 text-lg">
+      <p className="mt-3 text-lg tabular-nums">
         {pct}%.{bestBefore !== null && pct > bestBefore ? ' Your best session yet.' : ''}
       </p>
 
       {!finishError && (
-        <section className="mt-5 flex items-center gap-3 rounded-[14px] bg-ink px-4 py-3.5 text-white">
+        <section className="mt-5 flex items-center gap-3 rounded-[14px] bg-ink px-4 py-4 text-white">
           <FlameIcon size={30} className="shrink-0 text-marker" />
           <p className="flex-1">
             <strong className="block text-lg">{streak}-day streak</strong>
@@ -235,15 +235,15 @@ function Summary({ results, units, focus, score, seconds, streak, streakBefore, 
         </section>
       )}
 
-      <h2 className={`${H2} mt-[26px]`}>By unit</h2>
+      <h2 className={`${H2} mt-7`}>By unit</h2>
       <ul className={`${CARD} mt-3 list-none divide-y divide-ink/10 rounded-[14px] p-0`}>
         {byUnit.map(({ unit, attempted, correct: c }) => (
-          <li key={unit.id} className="flex items-center justify-between px-3.5 py-[11px]">
+          <li key={unit.id} className="flex items-center justify-between px-4 py-3">
             <span>
               <strong>Unit {unit.id}</strong>{' '}
               <span className="text-muted">{focus.includes(unit.id) ? 'Focus' : unit.period}</span>
             </span>
-            <strong>
+            <strong className="tabular-nums">
               {c}/{attempted}
             </strong>
           </li>
@@ -252,31 +252,31 @@ function Summary({ results, units, focus, score, seconds, streak, streakBefore, 
 
       {missed.length > 0 && (
         <>
-          <h2 className={`${H2} mt-[26px]`}>You missed</h2>
-          <ul className="mt-3 grid list-none gap-2.5 p-0">
+          <h2 className={`${H2} mt-7`}>Questions you missed</h2>
+          <ul className="mt-3 grid list-none gap-3 p-0">
             {missed.map((r) => (
-              <li key={r.question.id} className="rounded-xl border-[1.5px] border-ink/20 bg-white p-3.5">
-                <span className="text-[13px] font-bold text-muted">UNIT {r.question.unit_id}</span>
+              <li key={r.question.id} className="rounded-xl border-[1.5px] border-ink/20 bg-white p-4">
+                <span className="text-[13px] font-semibold text-muted">Unit {r.question.unit_id}</span>
                 <p className="mt-1 leading-snug font-semibold">{r.question.prompt}</p>
-                <p className="mt-2.5 flex gap-2 text-[15px] leading-snug">
-                  <span className="w-[92px] shrink-0 font-bold text-alarm-deep">You picked</span>
+                <p className="mt-3 flex gap-2 text-[15px] leading-snug">
+                  <span className="w-[92px] shrink-0 font-semibold text-alarm-deep">You picked</span>
                   <span>{r.question.choices[r.chosenIndex]}</span>
                 </p>
-                <p className="mt-1.5 flex gap-2 text-[15px] leading-snug">
-                  <span className="w-[92px] shrink-0 font-bold text-blue-deep">Right answer</span>
+                <p className="mt-2 flex gap-2 text-[15px] leading-snug">
+                  <span className="w-[92px] shrink-0 font-semibold text-blue-deep">Right answer</span>
                   <span>{r.question.choices[r.question.answer_index]}</span>
                 </p>
               </li>
             ))}
           </ul>
-          <p className="mt-2.5 text-sm text-muted">Missed questions go back into your question pool.</p>
+          <p className="mt-3 text-sm text-muted">Missed questions go back into your question pool.</p>
         </>
       )}
 
       <Link to="/study" className={`${PRIMARY} mt-6`}>
         See my progress
       </Link>
-      <button type="button" onClick={onAgain} className={`${SECONDARY} mt-2.5`}>
+      <button type="button" onClick={onAgain} className={`${SECONDARY} mt-3`}>
         Do another round
       </button>
     </Page>

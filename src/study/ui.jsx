@@ -66,11 +66,11 @@ export const useOnline = () => {
 // ---------------------------------------------------------------------------
 
 export const PRIMARY =
-  'press inline-flex h-[54px] w-full cursor-pointer items-center justify-center rounded-[10px] bg-blue px-5 text-[17px] font-bold text-white no-underline hover:bg-blue-deep active:bg-blue-deep disabled:cursor-wait disabled:bg-blue-deep'
+  'press inline-flex h-14 w-full cursor-pointer items-center justify-center rounded-[10px] bg-blue px-5 text-[17px] font-semibold text-white no-underline hover:bg-blue-deep active:bg-blue-deep disabled:cursor-wait disabled:bg-blue-deep'
 export const SECONDARY =
-  'press inline-flex h-[54px] w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-ink bg-white px-5 text-[17px] font-bold text-ink no-underline hover:bg-page'
+  'press inline-flex h-14 w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-ink bg-white px-5 text-[17px] font-semibold text-ink no-underline hover:bg-page'
 export const DANGER =
-  'press inline-flex h-[54px] w-full cursor-pointer items-center justify-center rounded-[10px] bg-alarm-text px-5 text-[17px] font-bold text-white hover:bg-alarm-deep disabled:cursor-not-allowed disabled:opacity-55'
+  'press inline-flex h-14 w-full cursor-pointer items-center justify-center rounded-[10px] bg-alarm-text px-5 text-[17px] font-semibold text-white hover:bg-alarm-deep disabled:cursor-not-allowed disabled:opacity-55'
 export const TEXT_LINK =
   'inline-flex min-h-12 items-center justify-center font-semibold underline underline-offset-4 hover:text-blue'
 export const H1 = 'font-display text-[40px] leading-[1.04] font-black tracking-[-0.03em]'
@@ -82,7 +82,7 @@ export const INPUT =
   'block h-[52px] w-full min-w-0 rounded-lg border-[1.5px] border-ink bg-white px-4 text-base text-ink aria-invalid:border-2 aria-invalid:border-alarm-text'
 // Header links are at least 48px tall and 64px wide so they are easy to tap.
 const HEADER_LINK =
-  '-mr-3 inline-flex min-h-12 min-w-16 items-center justify-center gap-1.5 px-3 font-semibold text-ink no-underline hover:text-blue'
+  '-mr-3 inline-flex min-h-12 min-w-16 items-center justify-center gap-2 px-3 font-semibold text-ink no-underline hover:text-blue'
 
 // ---------------------------------------------------------------------------
 // Page frame
@@ -90,7 +90,7 @@ const HEADER_LINK =
 
 export function OfflineBanner() {
   return (
-    <div role="status" className="flex items-center gap-2.5 bg-ink px-4 py-2.5 text-[15px] font-semibold text-white">
+    <div role="status" className="flex items-center gap-3 bg-ink px-4 py-3 text-[15px] font-semibold text-white">
       <OfflineIcon size={18} className="text-marker" />
       No connection. Waiting to reconnect…
     </div>
@@ -192,11 +192,11 @@ export function ErrorScreen({ error, onRetry }) {
         <IconTile tone="alarm">
           <AlertIcon size={30} />
         </IconTile>
-        <h1 className={`${H1} mt-[18px]`}>Something went wrong on our end.</h1>
+        <h1 className={`${H1} mt-5`}>Something went wrong on our end</h1>
         <p className="mt-3 text-lg leading-[1.45]">It’s not you. Try again in a moment. Answers you already gave are saved.</p>
-        <details className={`${CARD} mt-5 rounded-xl px-3.5`}>
+        <details className={`${CARD} mt-5 rounded-xl px-4`}>
           <summary className="flex min-h-12 cursor-pointer items-center font-semibold">Details for support</summary>
-          <p className="mb-3.5 font-mono text-sm text-muted">{describe(error)}</p>
+          <p className="mb-4 font-mono text-sm text-muted">{describe(error)}</p>
         </details>
         <Spacer />
         {onRetry && (
@@ -204,10 +204,10 @@ export function ErrorScreen({ error, onRetry }) {
             Try again
           </button>
         )}
-        <a href="/study" className={`${SECONDARY} mt-2.5`}>
+        <a href="/study" className={`${SECONDARY} mt-3`}>
           Go to home
         </a>
-        <p className="mt-3.5 text-center text-sm text-muted">
+        <p className="mt-4 text-center text-sm text-muted">
           Still broken? Email{' '}
           <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block py-3 font-semibold text-ink underline underline-offset-4">
             {CONTACT_EMAIL}
@@ -234,12 +234,12 @@ export function OfflineScreen({ onRetry, unsaved = false }) {
       <IconTile>
         <OfflineIcon size={30} />
       </IconTile>
-      <h1 className={`${H1} mt-[18px]`}>You’re offline.</h1>
+      <h1 className={`${H1} mt-5`}>You’re offline</h1>
       <p className="mt-3 text-lg leading-[1.45]">
         Cramless needs a connection to save your answers.{unsaved ? ' Your last answer wasn’t saved yet.' : ''}
       </p>
-      <section className={`${CARD} mt-5 rounded-xl p-3.5`}>
-        <p className="font-bold">Try this</p>
+      <section className={`${CARD} mt-5 rounded-xl p-4`}>
+        <p className="font-semibold">Try this</p>
         <ul className="mt-2 list-disc pl-5 leading-relaxed">
           <li>Turn off airplane mode</li>
           <li>Switch between Wi-Fi and cell data</li>
@@ -264,13 +264,13 @@ export function NotFound() {
       <p aria-hidden="true" className="font-display text-[120px] leading-[0.9] font-black tracking-[-0.05em] text-blue">
         404
       </p>
-      <h1 className={`${H1} mt-4`}>This page is lost to history.</h1>
+      <h1 className={`${H1} mt-4`}>This page is lost to history</h1>
       <p className="mt-3 text-lg leading-[1.45]">The link may be old or mistyped. Here’s where you probably meant to go.</p>
       <Spacer />
       <Link to="/diagnostic" className={PRIMARY}>
         Take the free diagnostic
       </Link>
-      <Link to={session ? '/study' : '/login'} className={`${SECONDARY} mt-2.5`}>
+      <Link to={session ? '/study' : '/login'} className={`${SECONDARY} mt-3`}>
         Go to my study plan
       </Link>
     </Page>
@@ -290,7 +290,7 @@ export function Bar({ value, tone = 'blue', height = 'h-2' }) {
 // A row of segments, one per question: filled ones are answered.
 export function Segments({ total, filled, label, color = 'bg-blue', height = 'h-2' }) {
   return (
-    <div role="img" aria-label={label} className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
+    <div role="img" aria-label={label} className="grid gap-1" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={`${height} rounded-full ${i < filled ? color : 'bg-ink/15'}`} />
       ))}
@@ -318,9 +318,9 @@ export function Sheet({ labelledBy, describedBy, role = 'dialog', onClose, child
         aria-modal="true"
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
-        className="absolute inset-x-0 bottom-0 mx-auto max-h-[92svh] w-full max-w-xl overflow-y-auto rounded-t-[20px] bg-white px-4 pt-2.5 pb-7"
+        className="absolute inset-x-0 bottom-0 mx-auto max-h-[92svh] w-full max-w-xl overflow-y-auto rounded-t-[20px] bg-white px-4 pt-3 pb-7"
       >
-        <div className="mx-auto mb-[18px] h-[5px] w-10 rounded-full bg-ink/20" aria-hidden="true" />
+        <div className="mx-auto mb-5 h-[5px] w-10 rounded-full bg-ink/20" aria-hidden="true" />
         {children}
       </section>
     </div>

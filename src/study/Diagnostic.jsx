@@ -34,8 +34,8 @@ const MIN_LOADING_MS = 900
 
 function Feature({ icon, title, detail }) {
   return (
-    <li className={`${CARD} flex items-center gap-3.5 rounded-xl p-3.5`}>
-      <span className="shrink-0 text-blue">{icon}</span>
+    <li className={`${CARD} flex items-center gap-4 rounded-xl p-4`}>
+      <span className="shrink-0 text-muted">{icon}</span>
       <span>
         <strong className="block">{title}</strong>
         <span className="text-[15px] text-muted">{detail}</span>
@@ -49,9 +49,9 @@ function Intro({ count, onStart }) {
   return (
     <Page>
       <p className="font-semibold text-muted">Free APUSH diagnostic</p>
-      <h1 className={`${H1_BIG} mt-1.5`}>Find where to start.</h1>
-      <p className="mt-3.5 text-lg leading-[1.45]">Answer {count} questions for a quick first read on which units to practice first.</p>
-      <ul className="mt-7 grid list-none gap-2.5 p-0">
+      <h1 className={`${H1_BIG} mt-2`}>Find where to start</h1>
+      <p className="mt-4 text-lg leading-[1.45]">{count} questions across all 9 units. You’ll see which ones to practice first.</p>
+      <ul className="mt-7 grid list-none gap-3 p-0">
         <Feature icon={<ClockIcon />} title="About 10 minutes" detail="One question per screen" />
         <Feature icon={<SourcesIcon />} title="All 9 units, 1491 to today" detail="Most questions start from a short historical source" />
         <Feature icon={<UnlockIcon />} title="No login needed" detail="Save your results after, if you want" />
@@ -73,16 +73,16 @@ function Resume({ progress, questions, units, signedIn, onContinue, onRestart })
   const unit = units.find((u) => u.id === next?.unit_id)
   return (
     <Page>
-      <p className="font-semibold text-muted">Welcome back</p>
-      <h1 className={`${H1} mt-1.5`}>Pick up where you left off?</h1>
-      <section className={`${CARD} mt-7 p-[18px]`}>
-        <div className="flex items-baseline justify-between text-[17px] font-bold">
+      <p className="font-semibold text-muted">Free APUSH diagnostic</p>
+      <h1 className={`${H1} mt-2`}>Pick up where you left off?</h1>
+      <section className={`${CARD} mt-7 p-5`}>
+        <div className="flex items-baseline justify-between text-[17px] font-semibold">
           <span>Your diagnostic</span>
           <span>
             {done} of {questions.length}
           </span>
         </div>
-        <div className="mt-3.5">
+        <div className="mt-4">
           <Segments
             total={questions.length}
             filled={done}
@@ -91,7 +91,7 @@ function Resume({ progress, questions, units, signedIn, onContinue, onRestart })
             label={`Questions 1 to ${done} answered, ${done + 1} to ${questions.length} left`}
           />
         </div>
-        <p className="mt-3.5 text-[15px] leading-[1.45] text-muted">
+        <p className="mt-4 text-[15px] leading-[1.45] text-muted">
           {left} {left === 1 ? 'question' : 'questions'} left, about {left} {left === 1 ? 'minute' : 'minutes'}.
           {unit && ` Next up: Unit ${unit.id}, ${unit.period}.`}
         </p>
@@ -106,7 +106,7 @@ function Resume({ progress, questions, units, signedIn, onContinue, onRestart })
       <button type="button" onClick={onContinue} className={PRIMARY}>
         Keep going
       </button>
-      <button type="button" onClick={onRestart} className={`${SECONDARY} mt-2.5`}>
+      <button type="button" onClick={onRestart} className={`${SECONDARY} mt-3`}>
         Start over
       </button>
     </Page>
@@ -120,7 +120,7 @@ function DiagnosticHeader({ index, total, unitId }) {
     <>
       {!online && <OfflineBanner />}
       <header className="sticky top-0 z-10 border-b border-ink/20 bg-page">
-        <div className="mx-auto w-full max-w-xl px-4 pt-1.5 pb-3">
+        <div className="mx-auto w-full max-w-xl px-4 pt-2 pb-3">
           <div className="flex h-12 items-center justify-between">
             <a
               href="/"
@@ -129,7 +129,7 @@ function DiagnosticHeader({ index, total, unitId }) {
             >
               <CloseIcon size={22} />
             </a>
-            <span className="font-bold">
+            <span className="font-semibold">
               Question {index + 1} of {total}
             </span>
             <span className="w-12 text-right text-[15px] font-semibold text-muted">Unit {unitId}</span>
@@ -165,7 +165,7 @@ function Working({ count }) {
           ))}
         </div>
         <h1 className="mt-8 font-display text-[32px] leading-[1.08] font-black tracking-[-0.02em]">Picking where to start…</h1>
-        <p className="mt-2.5 text-[17px] leading-[1.45] text-muted">Checking your {count} answers across all 9 units.</p>
+        <p className="mt-3 text-[17px] leading-[1.45] text-muted">Checking your {count} answers across all 9 units.</p>
       </div>
     </Page>
   )
@@ -189,22 +189,21 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
       <p className="font-semibold text-muted">Diagnostic done</p>
       <h1 className={`${H1_BIG} mt-1`}>
         You got{' '}
-        <span className="bg-marker px-1 box-decoration-clone">
+        <span className="bg-marker px-1 tabular-nums box-decoration-clone">
           {correct} of {results.length}
         </span>
-        .
       </h1>
-      <p className="mt-2.5 leading-normal">
-        Ten questions is a quick first look, not a verdict. Your daily sessions give a clearer picture over time.
+      <p className="mt-3 leading-normal">
+        10 questions is a rough first read. Your daily sessions sharpen it.
       </p>
 
       {weak.length > 0 ? (
         <>
           <h2 className={`${H2} mt-7`}>Where to start</h2>
           <p className="mt-1 text-[15px] leading-snug text-muted">The units you missed. We’ll start your practice here.</p>
-          <ol id="where-to-start" className="mt-3.5 grid list-none gap-2.5 p-0">
+          <ol id="where-to-start" className="mt-4 grid list-none gap-3 p-0">
             {shown.map((s, i) => (
-              <li key={s.unitId} className={`${CARD} flex items-center gap-3.5 rounded-xl p-3.5`}>
+              <li key={s.unitId} className={`${CARD} flex items-center gap-4 rounded-xl p-4`}>
                 <span className={`w-5 font-display text-[30px] font-black ${unitTone(s) === 'partial' ? 'text-partial' : 'text-alarm-text'}`}>
                   {i + 1}
                 </span>
@@ -240,10 +239,10 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
 
       {rightUnits.length > 0 && (
         <>
-          <p className="mt-[18px] mb-2 text-[15px] font-bold">Right on these</p>
-          <div className="flex flex-wrap gap-1.5">
+          <p className="mt-5 mb-2 text-[15px] font-semibold">You got these right</p>
+          <div className="flex flex-wrap gap-2">
             {rightUnits.map((u) => (
-              <span key={u.id} className="rounded-full border-[1.5px] border-ink/15 bg-white px-2.5 py-1.5 text-sm font-semibold">
+              <span key={u.id} className="rounded-full border-[1.5px] border-ink/15 bg-white px-3 py-2 text-sm font-semibold">
                 Unit {u.id}
               </span>
             ))}
@@ -251,41 +250,41 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
         </>
       )}
 
-      <section className="on-ink mt-7 rounded-2xl bg-ink px-[18px] py-[22px] text-white">
+      <section className="on-ink mt-7 rounded-2xl bg-ink px-5 py-6 text-white">
         {signedIn ? (
           <>
             <h2 className="font-display text-[26px] leading-[1.1] font-black tracking-[-0.02em]">
               {saveState === 'error' ? 'We couldn’t save this one' : 'Saved to your account'}
             </h2>
-            <p className="mt-2.5 leading-normal">
+            <p className="mt-3 leading-normal">
               {saveState === 'error'
                 ? 'Your daily sessions still work and will find your weak units as you go.'
                 : `Each day: 15 minutes of questions${focus.length ? `, with more from Units ${focusText}` : ''}.`}
             </p>
-            <Link to="/study" className={`${PRIMARY} mt-[18px]`}>
+            <Link to="/study" className={`${PRIMARY} mt-5`}>
               Start today’s 15 minutes
             </Link>
           </>
         ) : (
           <>
             <h2 className="font-display text-[26px] leading-[1.1] font-black tracking-[-0.02em]">Save these and get a daily plan</h2>
-            <p className="mt-2.5 leading-normal">
+            <p className="mt-3 leading-normal">
               Each day: 15 minutes of questions{focus.length ? `, with more from Units ${focusText}` : ''}.
             </p>
             {saveState === 'local-failed' && (
               <p className="mt-2 text-sm">This browser won’t keep your results until you log in, so log in now or you may need to retake it.</p>
             )}
-            <Link to="/login" className={`${PRIMARY} mt-[18px]`}>
+            <Link to="/login" className={`${PRIMARY} mt-5`}>
               Save my results
             </Link>
             <p className="mt-3 text-center text-sm">No password. We email you a login code.</p>
           </>
         )}
       </section>
-      <button type="button" onClick={onRetake} className={`${TEXT_LINK} mt-3.5 w-full cursor-pointer text-blue`}>
+      <button type="button" onClick={onRetake} className={`${TEXT_LINK} mt-4 w-full cursor-pointer text-blue`}>
         Retake the diagnostic
       </button>
-      <Disclaimer className="mt-2.5" />
+      <Disclaimer className="mt-3" />
     </Page>
   )
 }

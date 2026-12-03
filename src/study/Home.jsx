@@ -43,15 +43,15 @@ const listUnits = (ids) => (ids.length > 1 ? `${ids.slice(0, -1).join(', ')} and
 
 function StatTiles({ streak, days }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5">
-      <div className="rounded-[14px] bg-ink p-3.5 text-white">
+    <div className="grid grid-cols-2 gap-3">
+      <div className="rounded-[14px] bg-ink p-4 text-white">
         <FlameIcon size={26} className="text-marker" />
-        <p className="mt-1.5 font-display text-[34px] leading-none font-black">{plural(streak, 'day')}</p>
+        <p className="mt-2 font-display text-[34px] leading-none font-black tabular-nums">{plural(streak, 'day')}</p>
         <p className="mt-1 text-sm">streak</p>
       </div>
-      <div className={`${CARD} rounded-[14px] p-3.5`}>
+      <div className={`${CARD} rounded-[14px] p-4`}>
         <CalendarIcon size={26} className="text-blue" />
-        <p className="mt-1.5 font-display text-[34px] leading-none font-black">{days}</p>
+        <p className="mt-2 font-display text-[34px] leading-none font-black tabular-nums">{days}</p>
         <p className="mt-1 text-sm text-muted">{days === 1 ? 'day' : 'days'} until May 7</p>
       </div>
     </div>
@@ -60,9 +60,9 @@ function StatTiles({ streak, days }) {
 
 function FocusChips({ ids, withPeriod, units }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {ids.map((id) => (
-        <span key={id} className="rounded-full bg-alarm-soft px-2.5 py-1.5 text-sm font-bold text-alarm-deep">
+        <span key={id} className="rounded-full bg-alarm-soft px-3 py-2 text-sm font-semibold text-alarm-deep">
           Unit {id}
           {withPeriod && ` · ${units.find((u) => u.id === id)?.period}`}
         </span>
@@ -76,14 +76,14 @@ const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satu
 
 function WeekStrip({ strip, dark = false }) {
   return (
-    <ol className="grid list-none grid-cols-7 gap-1.5 p-0 text-center">
+    <ol className="grid list-none grid-cols-7 gap-2 p-0 text-center">
       {strip.map((d, i) => {
         const isToday = d.isToday
         let dot
         if (d.status === 'done') {
           dot = (
             <span
-              className={`flex size-8 items-center justify-center rounded-full ${dark && isToday ? 'bg-marker text-ink shadow-[0_0_0_3px_rgba(245,230,99,.3)]' : 'bg-blue text-white'}`}
+              className={`flex size-8 items-center justify-center rounded-full ${dark && isToday ? 'bg-marker text-ink' : 'bg-blue text-white'}`}
             >
               <CheckIcon size={16} />
             </span>
@@ -93,7 +93,7 @@ function WeekStrip({ strip, dark = false }) {
         } else if (d.status === 'missed') {
           dot = (
             <span className={`flex size-8 items-center justify-center rounded-full border-2 ${dark ? 'border-alarm text-alarm' : 'border-alarm-text text-alarm-text'}`}>
-              <CloseIcon size={14} strokeWidth="3" />
+              <CloseIcon size={14} />
             </span>
           )
         } else {
@@ -104,7 +104,7 @@ function WeekStrip({ strip, dark = false }) {
             <span aria-hidden="true" className={`block text-[13px] font-semibold ${dark ? (isToday ? 'text-marker' : '') : 'text-muted'}`}>
               {d.label}
             </span>
-            <span aria-hidden="true" className="mt-1.5 flex justify-center">
+            <span aria-hidden="true" className="mt-2 flex justify-center">
               {dot}
             </span>
           </li>
@@ -116,7 +116,7 @@ function WeekStrip({ strip, dark = false }) {
 
 function TodayCard({ focus, title = 'Today’s 15 minutes', body, cta = 'Start today’s session' }) {
   return (
-    <section className={`${CARD} p-[18px]`}>
+    <section className={`${CARD} p-5`}>
       <h2 className="font-display text-[32px] leading-[1.05] font-black tracking-[-0.02em]">{title}</h2>
       <p className="mt-2 leading-[1.45]">{body}</p>
       {focus.length > 0 && (
@@ -139,12 +139,12 @@ function UnitProgress({ data, focusIds, mode = 'percent' }) {
         const pct = percent(s.correct, s.attempted)
         const focus = focusIds.includes(s.unitId)
         return (
-          <li key={s.unitId} className={`${CARD} rounded-xl px-3.5 py-[11px]`}>
+          <li key={s.unitId} className={`${CARD} rounded-xl px-4 py-3`}>
             <div className="flex items-baseline justify-between gap-3">
               <span>
                 <strong>Unit {s.unitId}</strong> <span className="text-muted">{s.unit.period}</span>
               </span>
-              <strong className={mode !== 'count' ? '' : unitTone(s) === 'wrong' ? 'text-alarm-text' : unitTone(s) === 'partial' ? 'text-partial' : ''}>
+              <strong className={`tabular-nums ${mode !== 'count' ? '' : unitTone(s) === 'wrong' ? 'text-alarm-text' : unitTone(s) === 'partial' ? 'text-partial' : ''}`}>
                 {mode === 'count' ? (s.attempted ? `${s.correct}/${s.attempted}` : '–') : pct === null ? '–' : `${pct}%`}
               </strong>
             </div>
@@ -154,7 +154,7 @@ function UnitProgress({ data, focusIds, mode = 'percent' }) {
               </div>
             )}
             {mode === 'percent' && (focus || !s.attempted) && (
-              <p className={`mt-1.5 text-[13px] font-bold ${focus ? 'text-alarm-text' : 'text-muted'}`}>
+              <p className={`mt-2 text-[13px] font-semibold ${focus ? 'text-alarm-text' : 'text-muted'}`}>
                 {focus ? 'Focus unit' : 'Not practiced yet'}
               </p>
             )}
@@ -187,39 +187,39 @@ function FirstVisit({ data, focus, days }) {
       <p className="font-semibold text-muted">
         {days} {days === 1 ? 'day' : 'days'} until the APUSH exam · May 7
       </p>
-      <h1 className={`${H1} mt-1.5`}>Your plan starts today.</h1>
+      <h1 className={`${H1} mt-2`}>Your plan starts today</h1>
       <p className="mt-3 text-lg leading-[1.45]">
         {hasDiagnostic
           ? 'Your diagnostic is saved. Your first session leans on the units you missed.'
           : 'Take the free diagnostic first so your sessions know where to focus, or jump straight in.'}
       </p>
-      <section className={`${CARD} mt-[22px] p-[18px]`}>
+      <section className={`${CARD} mt-6 p-5`}>
         {focus.length > 0 && (
           <>
-            <p className="text-sm font-bold tracking-[.06em] text-muted uppercase">Focus units</p>
-            <div className="mt-2.5">
+            <p className="text-sm font-semibold text-muted">Focus units</p>
+            <div className="mt-3">
               <FocusChips ids={focus} withPeriod units={data.units} />
             </div>
           </>
         )}
         {!hasDiagnostic && (
-          <Link to="/diagnostic" className={`${SECONDARY} mb-2.5`}>
+          <Link to="/diagnostic" className={`${SECONDARY} mb-3`}>
             Take the diagnostic
           </Link>
         )}
-        <Link to="/session" className={`${PRIMARY} ${focus.length ? 'mt-[18px]' : ''}`}>
+        <Link to="/session" className={`${PRIMARY} ${focus.length ? 'mt-5' : ''}`}>
           Start your first session
         </Link>
-        <p className="mt-2.5 text-center text-sm text-muted">15 questions · about 15 minutes</p>
+        <p className="mt-3 text-center text-sm text-muted">15 questions · about 15 minutes</p>
       </section>
-      <section className="mt-3.5 flex items-center gap-3.5 rounded-2xl border-[1.5px] border-dashed border-ink/30 p-4">
+      <section className="mt-4 flex items-center gap-4 rounded-2xl border-[1.5px] border-dashed border-ink/30 p-4">
         <FlameIcon filled={false} size={34} className="shrink-0 text-muted" />
         <p className="text-[15px] leading-[1.45]">
           <strong>No streak yet.</strong> Finish one session a day to start one.
         </p>
       </section>
       {data.history.length > 0 && (
-        <section className="mt-[30px]">
+        <section className="mt-8">
           <h2 className={H2}>Progress by unit</h2>
           <p className="mt-1 text-sm text-muted">From your diagnostic, one or two questions per unit.</p>
           <UnitProgress data={data} focusIds={focus} mode="count" />
@@ -234,12 +234,12 @@ function NormalDay({ data, focus, streak, days, strip }) {
   return (
     <>
       <StatTiles streak={streak} days={days} />
-      <div className="mt-3.5">
+      <div className="mt-4">
         <TodayCard focus={focus} body={`${DAILY_QUESTIONS} questions. 9 from your focus units, 6 to keep the rest fresh.`} />
       </div>
-      <section className={`${CARD} mt-3.5 px-4 py-3.5`}>
-        <p className="text-[15px] font-bold">This week</p>
-        <div className="mt-2.5">
+      <section className={`${CARD} mt-4 px-4 py-4`}>
+        <p className="text-[15px] font-semibold">This week</p>
+        <div className="mt-3">
           <WeekStrip strip={strip} />
         </div>
       </section>
@@ -270,8 +270,8 @@ function ResumeDay({ data, open, streak, days, focus, tz, onEnded }) {
   return (
     <>
       <StatTiles streak={streak} days={days} />
-      <section className="mt-3.5 rounded-2xl border-2 border-blue bg-white p-[18px]">
-        <p className="text-sm font-bold text-blue-deep">Paused at {timeOfDay(open.lastAt, tz)}</p>
+      <section className="mt-4 rounded-2xl border-2 border-blue bg-white p-5">
+        <p className="text-sm font-semibold text-blue-deep">Paused at {timeOfDay(open.lastAt, tz)}</p>
         <h1 className="mt-1 font-display text-[32px] leading-[1.05] font-black tracking-[-0.02em]">Finish today’s session</h1>
         <p className="mt-2 leading-[1.45]">
           You answered {done} of {total}. Your answers are saved.
@@ -281,7 +281,7 @@ function ResumeDay({ data, open, streak, days, focus, tz, onEnded }) {
               ? ` Answer ${MIN_DAILY_ANSWERS - done} more to keep your ${streak}-day streak going.`
               : ` Answer ${MIN_DAILY_ANSWERS - done} more to start a streak.`}
         </p>
-        <div className="mt-3.5">
+        <div className="mt-4">
           <Segments total={total} filled={done} label={`${done} of ${total} answered`} />
         </div>
         <p className="mt-2 text-sm text-muted">
@@ -291,17 +291,17 @@ function ResumeDay({ data, open, streak, days, focus, tz, onEnded }) {
           Pick up at question {done + 1}
         </Link>
         {canEnd && (
-          <button type="button" onClick={end} disabled={ending} className={`${SECONDARY} mt-2.5`}>
+          <button type="button" onClick={end} disabled={ending} className={`${SECONDARY} mt-3`}>
             {ending ? 'Saving…' : 'End session and count today'}
           </button>
         )}
         {endError && (
-          <p role="alert" className="mt-2.5 text-[15px] font-semibold text-alarm-deep">
+          <p role="alert" className="mt-3 text-[15px] font-semibold text-alarm-deep">
             That didn’t save. Check your connection and try again.
           </p>
         )}
       </section>
-      <p className="mt-3.5 text-center text-sm leading-[1.45] text-muted">
+      <p className="mt-4 text-center text-sm leading-[1.45] text-muted">
         Today counts once you’ve answered {MIN_DAILY_ANSWERS}. Every answer counts toward your unit progress.
       </p>
       <ProgressSection data={data} focusIds={focus} />
@@ -320,17 +320,17 @@ function DoneToday({ data, focus, streak, best, days, strip, tz }) {
       <p className="font-semibold text-muted">
         {days} {days === 1 ? 'day' : 'days'} until May 7
       </p>
-      <h1 className={`${H1_BIG} mt-1.5`}>
-        <span className="bg-marker px-1">Done</span> for today.
+      <h1 className={`${H1_BIG} mt-2`}>
+        <span className="bg-marker px-1">Done</span> for today
       </h1>
       <p className="mt-3 text-lg leading-[1.45]">
         {latest && `${latest.num_correct} of ${latest.num_questions} right. `}Come back tomorrow to keep your streak going.
       </p>
-      <section className="on-ink mt-[22px] rounded-2xl bg-ink p-[18px] text-white">
+      <section className="on-ink mt-6 rounded-2xl bg-ink p-5 text-white">
         <div className="flex items-center gap-3">
           <FlameIcon size={34} className="text-marker" />
           <p>
-            <span className="block font-display text-[30px] leading-none font-black">{streak}-day streak</span>
+            <span className="block font-display text-[30px] leading-none font-black tabular-nums">{streak}-day streak</span>
             <span className="text-sm">{streak >= best && streak > 1 ? 'Your longest yet' : streak === 1 ? 'Day one. Nice start.' : `Best so far: ${best} days`}</span>
           </p>
         </div>
@@ -338,21 +338,21 @@ function DoneToday({ data, focus, streak, best, days, strip, tz }) {
           <WeekStrip strip={strip} dark />
         </div>
       </section>
-      <Link to="/session?again=1" className={`${SECONDARY} mt-3.5`}>
+      <Link to="/session?again=1" className={`${SECONDARY} mt-4`}>
         Do another round
       </Link>
       <p className="mt-2 text-center text-sm text-muted">Optional. Today already counts.</p>
 
       {moves.length > 0 && !showAll && (
         <>
-          <h2 className={`${H2} mt-7`}>Today moved</h2>
+          <h2 className={`${H2} mt-7`}>What moved today</h2>
           <ul className={`${CARD} mt-3 list-none divide-y divide-ink/10 rounded-[14px] p-0`}>
             {moves.map((m) => (
-              <li key={m.unit.id} className="flex items-center justify-between px-3.5 py-3">
+              <li key={m.unit.id} className="flex items-center justify-between px-4 py-3">
                 <span>
                   <strong>Unit {m.unit.id}</strong> <span className="text-muted">{m.unit.period}</span>
                 </span>
-                <strong>
+                <strong className="tabular-nums">
                   {m.before === null ? 'New' : `${m.before}%`} → {m.after}%
                 </strong>
               </li>
@@ -378,15 +378,15 @@ function StreakBroken({ data, focus, ended, best, days, strip }) {
       <p className="font-semibold text-muted">
         {days} {days === 1 ? 'day' : 'days'} until May 7
       </p>
-      <h1 className={`${H1} mt-1.5`}>Welcome back. Start a new streak today.</h1>
+      <h1 className={`${H1} mt-2`}>Start a new streak today</h1>
       <p className="mt-3 text-lg leading-[1.45]">
-        You missed a day, so your {ended}-day streak ended. Everything you’ve learned is still here.
+        You missed a day, so your {ended}-day streak ended. Your unit progress is all still here.
       </p>
-      <section className={`${CARD} mt-[22px] px-4 py-3.5`}>
+      <section className={`${CARD} mt-6 px-4 py-4`}>
         <WeekStrip strip={strip} />
         <p className="mt-3 text-sm text-muted">Best streak so far: {plural(best, 'day')}.</p>
       </section>
-      <div className="mt-3.5">
+      <div className="mt-4">
         <TodayCard focus={[]} body={focus.length ? `Focus on Units ${listUnits(focus)}.` : '15 questions across all 9 units.'} />
       </div>
       <ProgressSection data={data} focusIds={focus} />
@@ -407,14 +407,14 @@ function ExamPassed({ data, best }) {
   return (
     <>
       <p className="font-semibold text-muted">The APUSH exam was May 7</p>
-      <h1 className={`${H1_BIG} mt-1.5`}>
+      <h1 className={`${H1_BIG} mt-2`}>
         You showed up. <span className="bg-marker px-1">Nice work.</span>
       </h1>
       <p className="mt-3 text-lg leading-[1.45]">Scores usually come out in July. Here’s what you put in.</p>
-      <section className="mt-[22px] grid grid-cols-2 gap-x-3 gap-y-[18px] rounded-2xl bg-ink p-[18px] text-white">
+      <section className="mt-6 grid grid-cols-2 gap-x-3 gap-y-5 rounded-2xl bg-ink p-5 text-white">
         {tiles.map(([n, label]) => (
           <p key={label}>
-            <span className="block font-display text-[36px] leading-none font-black">{n}</span>
+            <span className="block font-display text-[36px] leading-none font-black tabular-nums">{n}</span>
             <span className="text-sm">{label}</span>
           </p>
         ))}
@@ -485,7 +485,7 @@ export default function Home({ syncState }) {
   return (
     <Page>
       {syncState === 'error' && (
-        <p role="alert" className="mb-4 rounded-xl bg-alarm-soft px-3.5 py-2.5 text-[15px] font-semibold text-alarm-deep">
+        <p role="alert" className="mb-4 rounded-xl bg-alarm-soft px-4 py-3 text-[15px] font-semibold text-alarm-deep">
           We couldn’t save the diagnostic from this phone. Your sessions still work.
         </p>
       )}

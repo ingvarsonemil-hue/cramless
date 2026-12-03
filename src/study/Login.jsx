@@ -11,7 +11,7 @@ import { H1, IconTile, INPUT, Link, Page, PRIMARY, Spacer, TEXT_LINK } from './u
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const RESEND_SECONDS = 60
 const SMALL_SECONDARY =
-  'press inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-ink bg-white px-2 text-[15px] font-bold text-ink disabled:cursor-not-allowed disabled:opacity-55'
+  'press inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] border-ink bg-white px-2 text-[15px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-55'
 
 const sendError = (error) => {
   if (error instanceof CaptchaError) return CAPTCHA_MESSAGE
@@ -143,11 +143,11 @@ function CodeStep({ email, onChangeEmail }) {
 
   return (
     <Page right={null}>
-      <IconTile tone="marker">
+      <IconTile>
         <MailIcon size={30} />
       </IconTile>
-      <h1 className={`${H1} mt-[18px]`}>Check your email</h1>
-      <p className="mt-2.5 text-lg leading-[1.45]">
+      <h1 className={`${H1} mt-5`}>Check your email</h1>
+      <p className="mt-3 text-lg leading-[1.45]">
         We sent a code and a login link to <strong className="break-all">{email}</strong>.
       </p>
 
@@ -159,7 +159,7 @@ function CodeStep({ email, onChangeEmail }) {
           verify(digits)
         }}
       >
-        <label htmlFor={`${id}-code`} className="mb-1.5 block text-sm font-semibold">
+        <label htmlFor={`${id}-code`} className="mb-2 block text-sm font-semibold">
           6-digit code
         </label>
         <input
@@ -174,7 +174,7 @@ function CodeStep({ email, onChangeEmail }) {
           onPaste={onPaste}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`${INPUT} h-[60px] font-mono text-[28px] font-bold tracking-[0.2em]`}
+          className={`${INPUT} h-[60px] font-mono text-[28px] font-semibold tracking-[0.2em]`}
         />
         {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}
         {notice && !error && (
@@ -188,10 +188,10 @@ function CodeStep({ email, onChangeEmail }) {
       </form>
 
       {error ? (
-        <p className="mt-3.5 text-[15px] leading-[1.45] text-muted">Codes work for 1 hour. Still stuck? Get a fresh one below.</p>
+        <p className="mt-4 text-[15px] leading-[1.45] text-muted">Codes work for 1 hour. Still stuck? Get a fresh one below.</p>
       ) : (
-        <div className="mt-5 rounded-xl border-[1.5px] border-ink/15 bg-white p-3.5">
-          <p className="text-[15px] font-bold">Opened Cramless from TikTok or Instagram?</p>
+        <div className="mt-5 rounded-xl border-[1.5px] border-ink/15 bg-white p-4">
+          <p className="text-[15px] font-semibold">Opened Cramless from TikTok or Instagram?</p>
           <p className="mt-1 text-[15px] leading-[1.45] text-muted">
             Type the code here. The link opens a different browser, and your diagnostic won’t come with you.
           </p>
@@ -201,7 +201,7 @@ function CodeStep({ email, onChangeEmail }) {
       <Spacer />
       <CaptchaBox captcha={captcha} />
       <p className="mt-3 mb-1 text-center text-sm text-muted">Nothing after a minute? Check spam.</p>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-3">
         <button type="button" onClick={resend} disabled={cooldown > 0 || sending} className={SMALL_SECONDARY}>
           {cooldown > 0 ? `New code in ${cooldown}s` : sending ? 'Sending…' : 'Send a new code'}
         </button>
@@ -244,7 +244,7 @@ function EmailStep({ initialEmail, onSent }) {
       <h1 className={H1}>{local ? 'Save your results' : 'Log in'}</h1>
       <p className="mt-3 text-lg leading-[1.45]">No password. We email you a 6-digit code. New here? This makes your account.</p>
       <form onSubmit={submit} noValidate className="mt-6">
-        <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-semibold">
+        <label htmlFor={`${id}-email`} className="mb-2 block text-sm font-semibold">
           Email
         </label>
         <input
@@ -273,7 +273,7 @@ function EmailStep({ initialEmail, onSent }) {
             aria-invalid={Boolean(errors.over13)}
             aria-describedby={errors.over13 ? `${id}-age-error` : undefined}
           />
-          I’m 13 or older.
+          I’m 13 or older
         </label>
         {errors.over13 && <ErrorText id={`${id}-age-error`}>{errors.over13}</ErrorText>}
 
@@ -334,10 +334,10 @@ export function LinkExpired({ onDone }) {
       <IconTile tone="alarm">
         <AlertIcon size={30} />
       </IconTile>
-      <h1 className={`${H1} mt-[18px]`}>That link didn’t work</h1>
+      <h1 className={`${H1} mt-5`}>That link didn’t work</h1>
       <p className="mt-3 text-lg leading-[1.45]">It has expired or was already used. Each login link works once, for a short time.</p>
       <form onSubmit={submit} noValidate className="mt-6">
-        <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-semibold">
+        <label htmlFor={`${id}-email`} className="mb-2 block text-sm font-semibold">
           Email
         </label>
         <input
@@ -360,7 +360,7 @@ export function LinkExpired({ onDone }) {
         </button>
       </form>
       <p className="mt-4 text-[15px] leading-[1.45] text-muted">
-        Tip: typing the code from the email works every time, even inside TikTok.
+        Typing the code from the email works every time, even inside TikTok.
       </p>
       <Spacer />
       <Link to="/diagnostic" onClick={onDone} className={`${TEXT_LINK} text-blue`}>
@@ -378,7 +378,7 @@ export function LoggingIn({ saving }) {
       <div role="status" className="flex flex-1 flex-col items-center justify-center pb-20 text-center">
         <span className="spinner size-12 rounded-full border-4 border-blue/20 border-t-blue" aria-hidden="true" />
         <h1 className="mt-7 font-display text-[32px] leading-[1.08] font-black tracking-[-0.02em]">Logging you in…</h1>
-        {saving && <p className="mt-2.5 text-[17px] text-muted">Saving your diagnostic to your account.</p>}
+        {saving && <p className="mt-3 text-[17px] text-muted">Saving your diagnostic to your account.</p>}
       </div>
     </Page>
   )

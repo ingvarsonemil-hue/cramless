@@ -10,8 +10,8 @@ export function Stimulus({ stimulus }) {
   return (
     <figure className="m-0 rounded-xl border-[1.5px] border-ink/20 bg-white p-4">
       {stimulus.intro && <figcaption className="text-sm leading-snug font-semibold text-muted">{stimulus.intro}</figcaption>}
-      <blockquote className="mt-2.5 leading-[1.55] whitespace-pre-line">{stimulus.body}</blockquote>
-      <p className="mt-2.5 text-xs text-muted">Source: {stimulus.citation}</p>
+      <blockquote className="mt-3 leading-[1.55] whitespace-pre-line">{stimulus.body}</blockquote>
+      <p className="mt-3 text-xs text-muted">Source: {stimulus.citation}</p>
     </figure>
   )
 }
@@ -32,19 +32,19 @@ function Choice({ letter, text, state, onClick, disabled }) {
       onClick={onClick}
       disabled={disabled}
       aria-pressed={state === 'chosen-pending' || state === 'right-mine' || state === 'wrong-mine'}
-      className={`press flex min-h-14 w-full items-center gap-3 rounded-[10px] px-3.5 py-3.5 text-left leading-snug text-ink disabled:cursor-default ${tone}`}
+      className={`press flex min-h-14 w-full items-center gap-3 rounded-[10px] px-4 py-4 text-left leading-snug text-ink disabled:cursor-default ${tone}`}
     >
       <strong className="w-4 shrink-0 self-start">{letter}</strong>
       <span className="min-w-0 flex-1">{text}</span>
       {(state === 'right' || state === 'right-mine') && (
-        <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-blue-deep">
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-blue-deep">
           <CheckIcon size={18} />
           {state === 'right-mine' ? 'Your answer' : 'Right answer'}
         </span>
       )}
       {state === 'wrong-mine' && (
-        <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-alarm-deep">
-          <CloseIcon size={16} strokeWidth="3" />
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-alarm-deep">
+          <CloseIcon size={16} />
           Your answer
         </span>
       )}
@@ -141,12 +141,12 @@ export default function Quiz({
     <div className="flex min-h-svh flex-col">
       {header}
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pt-4 pb-5">
-        {unitLine && <p className="mb-2.5 text-sm font-bold text-muted">{unitLine(question)}</p>}
+        {unitLine && <p className="mb-3 text-sm font-semibold text-muted">{unitLine(question)}</p>}
         <Stimulus stimulus={question.stimulus} />
-        <h1 ref={promptRef} tabIndex={-1} className="mt-5 text-[19px] leading-[1.4] font-bold outline-none">
+        <h1 ref={promptRef} tabIndex={-1} className="mt-5 text-[19px] leading-[1.4] font-semibold outline-none">
           {question.prompt}
         </h1>
-        <ul className="mt-3.5 grid list-none gap-2.5 p-0">
+        <ul className="mt-4 grid list-none gap-3 p-0">
           {order.map((original, shown) => (
             <li key={original}>
               <Choice
@@ -170,17 +170,17 @@ export default function Quiz({
       {answered && (
         <section
           role="status"
-          className="sticky bottom-0 z-10 mx-auto w-full max-w-xl rounded-t-[18px] border-t-[1.5px] border-ink/15 bg-white px-4 pt-[18px] pb-6 shadow-[0_-8px_24px_rgba(16,26,51,.08)]"
+          className="sticky bottom-0 z-10 mx-auto w-full max-w-xl rounded-t-[18px] border-t-[1.5px] border-ink/15 bg-white px-4 pt-5 pb-6 shadow-[0_-8px_24px_rgba(16,26,51,.08)]"
         >
           {correct ? (
-            <p className="flex items-center gap-2.5">
+            <p className="flex items-center gap-3">
               <span className="flex size-8 items-center justify-center rounded-full bg-blue text-white">
                 <CheckIcon size={18} />
               </span>
-              <span className="bg-marker px-1 font-display text-[26px] font-black">Correct.</span>
+              <span className="bg-marker px-1 font-display text-[26px] font-black">Correct</span>
             </p>
           ) : (
-            <p className="font-display text-[26px] font-black">Not quite.</p>
+            <p className="font-display text-[26px] font-black">Not quite</p>
           )}
           <p className="mt-2 leading-normal">{question.explanation}</p>
           <button ref={nextRef} type="button" onClick={next} className={`${PRIMARY} mt-4`}>

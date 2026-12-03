@@ -1,6 +1,6 @@
 // Rename the app here. The page, title and footer all read from this file.
 export const APP_NAME = 'Cramless'
-export const TAGLINE = 'Your APUSH coach, from unit tests to May 7.'
+export const TAGLINE = 'Find your weak APUSH units before May 7'
 
 // Public address of the site, with no trailing slash. Used for share previews.
 export const SITE_URL = 'https://trycramless.com'

@@ -7,7 +7,7 @@ import { CheckIcon, ChevronIcon } from './icons.jsx'
 import { clearAllLocal } from './localDiagnostic.js'
 import { BackLink, CARD, DANGER, Disclaimer, ErrorScreen, H1, IconTile, Link, Loading, navigate, Page, SECONDARY, Sheet, Spacer, useAuth } from './ui.jsx'
 
-const ROW = 'flex min-h-14 items-center justify-between border-b border-ink/10 px-3.5 font-semibold text-ink no-underline last:border-b-0'
+const ROW = 'flex min-h-14 items-center justify-between border-b border-ink/10 px-4 font-semibold text-ink no-underline last:border-b-0'
 const plural = (n, word) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
 
 // Board 27
@@ -35,7 +35,7 @@ function DeleteSheet({ email, counts, onCancel }) {
       <h2 id={`${id}-title`} className="font-display text-[30px] leading-[1.08] font-black tracking-[-0.02em]">
         Delete your account?
       </h2>
-      <p id={`${id}-desc`} className="mt-2.5 text-[17px] leading-normal">
+      <p id={`${id}-desc`} className="mt-3 text-[17px] leading-normal">
         This deletes right away and can’t be undone:
       </p>
       <ul className="mt-2 list-disc pl-5 leading-relaxed">
@@ -62,7 +62,7 @@ function DeleteSheet({ email, counts, onCancel }) {
       <button type="button" onClick={confirm} disabled={!understood || busy} className={`${DANGER} mt-4`}>
         {busy ? 'Deleting…' : 'Delete everything'}
       </button>
-      <button type="button" onClick={onCancel} disabled={busy} autoFocus className={`${SECONDARY} mt-2.5`}>
+      <button type="button" onClick={onCancel} disabled={busy} autoFocus className={`${SECONDARY} mt-3`}>
         Keep my account
       </button>
     </Sheet>
@@ -102,15 +102,15 @@ export default function Account() {
   return (
     <Page right={<BackLink to="/study" />}>
       <h1 className={H1}>Account</h1>
-      <section className={`${CARD} mt-[18px] rounded-[14px] p-3.5`}>
+      <section className={`${CARD} mt-5 rounded-[14px] p-4`}>
         <p className="text-sm text-muted">Logged in as</p>
-        <p className="mt-0.5 text-lg font-bold break-all">{email}</p>
+        <p className="mt-0.5 text-lg font-semibold break-all">{email}</p>
         <p className="mt-2 text-sm text-muted">
           {since && `Member since ${since.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · `}
           {plural(daily.length, 'daily session')}
         </p>
       </section>
-      <nav aria-label="Account links" className={`${CARD} mt-3.5 overflow-hidden rounded-[14px]`}>
+      <nav aria-label="Account links" className={`${CARD} mt-4 overflow-hidden rounded-[14px]`}>
         <a href="/privacy.html" className={ROW}>
           <span>Privacy</span>
           <ChevronIcon size={18} className="text-muted" />
@@ -120,25 +120,25 @@ export default function Account() {
           <ChevronIcon size={18} className="text-muted" />
         </a>
       </nav>
-      <button type="button" onClick={logOut} className={`${SECONDARY} mt-3.5`}>
+      <button type="button" onClick={logOut} className={`${SECONDARY} mt-4`}>
         Log out
       </button>
 
       <section className="mt-7">
         <h2 className="font-display text-[22px] font-black tracking-[-0.02em]">Delete account</h2>
-        <p className="mt-1.5 text-[15px] leading-normal">
+        <p className="mt-2 text-[15px] leading-normal">
           Removes your email and every answer you’ve given. You can make a new account later, but your progress won’t come back.
         </p>
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="press mt-3 inline-flex h-[54px] w-full cursor-pointer items-center justify-center rounded-[10px] border-2 border-alarm-text bg-white text-[17px] font-bold text-alarm-deep hover:bg-wrong-bg"
+          className="press mt-3 inline-flex h-14 w-full cursor-pointer items-center justify-center rounded-[10px] border-2 border-alarm-text bg-white text-[17px] font-semibold text-alarm-deep hover:bg-wrong-bg"
         >
           Delete my account
         </button>
       </section>
       <Spacer />
-      <Disclaimer className="mt-[18px]" />
+      <Disclaimer className="mt-5" />
       {confirming && <DeleteSheet email={email} counts={counts} onCancel={() => setConfirming(false)} />}
     </Page>
   )
@@ -149,9 +149,9 @@ export function AccountDeleted() {
   return (
     <Page right={null}>
       <IconTile>
-        <CheckIcon size={30} strokeWidth="2.4" />
+        <CheckIcon size={30} />
       </IconTile>
-      <h1 className={`${H1} mt-[18px]`}>Your account is deleted.</h1>
+      <h1 className={`${H1} mt-5`}>Your account is deleted</h1>
       <p className="mt-3 text-lg leading-[1.45]">
         Your email and all your answers are gone from our database. We also cleared your results from this device.
       </p>

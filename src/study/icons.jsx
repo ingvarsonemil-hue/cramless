@@ -1,4 +1,4 @@
-// Inline icons, drawn on a 24px grid. All are decorative (aria-hidden):
+// Inline icons, drawn on a 24px grid with one 2px stroke. All are decorative (aria-hidden):
 // the text next to them carries the meaning.
 const Svg = ({ size = 24, children, ...rest }) => (
   <svg
@@ -19,12 +19,12 @@ const Svg = ({ size = 24, children, ...rest }) => (
 )
 
 export const CloseIcon = (p) => (
-  <Svg strokeWidth="2.2" {...p}>
+  <Svg {...p}>
     <path d="M6 6l12 12M18 6L6 18" />
   </Svg>
 )
 export const CheckIcon = (p) => (
-  <Svg strokeWidth="3" {...p}>
+  <Svg {...p}>
     <path d="M5 12l5 5 9-10" />
   </Svg>
 )
@@ -71,18 +71,18 @@ export const PhoneIcon = (p) => (
   </Svg>
 )
 export const ChevronIcon = (p) => (
-  <Svg strokeWidth="2.2" {...p}>
+  <Svg {...p}>
     <path d="M9 6l6 6-6 6" />
   </Svg>
 )
 export const AlertIcon = (p) => (
-  <Svg strokeWidth="2.2" {...p}>
+  <Svg {...p}>
     <path d="M12 3l10 18H2z" />
     <path d="M12 10v5M12 18h.01" />
   </Svg>
 )
 export const InfoIcon = (p) => (
-  <Svg strokeWidth="2.4" {...p}>
+  <Svg {...p}>
     <circle cx="12" cy="12" r="9" />
     <path d="M12 7v6M12 16.5h.01" />
   </Svg>
@@ -102,7 +102,7 @@ export const RepeatIcon = (p) => (
 )
 // The streak flame. Filled, so it takes fill instead of stroke.
 export const FlameIcon = ({ filled = true, ...p }) => (
-  <Svg strokeWidth={filled ? 1.5 : 1.8} fill={filled ? 'currentColor' : 'none'} {...p}>
+  <Svg fill={filled ? 'currentColor' : 'none'} {...p}>
     <path d="M12 2.5c.8 3.6 4.8 5.6 4.8 10.4a4.8 4.8 0 0 1-9.6 0c0-2.6 1.5-3.8 2-6.2 1 1 1.6 2.1 1.8 3.4 1-1.9 1.3-4.6 1-7.6z" />
   </Svg>
 )
