@@ -177,7 +177,8 @@ const describe = (error) => {
   if (!error) return 'Unknown error'
   const status = error.status ?? error.code
   const message = String(error.message ?? error)
-  return status ? `${status} · ${message}` : message
+  const extra = [error.details, error.hint].filter(Boolean).join(' · ')
+  return [status, message, extra].filter(Boolean).join(' · ')
 }
 
 export const isOfflineError = (error) =>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { loadAdmin } from './api.js'
+import { isNotAdmin } from './errors.js'
 import { ErrorScreen, Loading, navigate, NotFound } from './ui.jsx'
 
 // Weeks are Monday dates in America/New_York, sent as plain dates.
@@ -21,8 +22,11 @@ export default function Admin() {
   useEffect(load, [])
 
   if (error) {
-    // Not an admin: show the same page as any unknown address.
-    if (error.code === '42501' || /not authorized/i.test(error.message ?? '')) return <NotFound />
+    // Not an admin: show the same page as any unknown address. Only the
+    // admin functions' own "Not authorized" means that. Other errors with
+    // the same Postgres code (42501, e.g. "permission denied for function"
+    // or "for table users") are setup problems and are shown with details.
+    if (isNotAdmin(error)) return <NotFound />
     return <ErrorScreen error={error} onRetry={load} />
   }
   if (!data) return <Loading />
