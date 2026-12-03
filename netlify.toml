@@ -29,9 +29,22 @@
 # Short address for TikTok, where students type the URL instead of tapping a
 # link: trycramless.com/tt keeps the ?src=tiktok tracking. 302 so browsers
 # don't cache it and it can be pointed elsewhere later. It must stay above the
-# catch-all below.
+# catch-all below. Paths are case-sensitive, so the capitalized forms a phone
+# keyboard might type get their own rules.
 [[redirects]]
   from = "/tt"
+  to = "/?src=tiktok"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/TT"
+  to = "/?src=tiktok"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/Tt"
   to = "/?src=tiktok"
   status = 302
   force = true
