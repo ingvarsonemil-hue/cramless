@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { APP_NAME, CONTACT_EMAIL, SITE_URL, TAGLINE } from './src/config.js'
+import { securityHeaders } from './src/securityHeaders.js'
 
 const CONTACT_LINE = CONTACT_EMAIL
   ? `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`
@@ -53,20 +54,13 @@ const localForms = () => ({
   configurePreviewServer: logFormPosts,
 })
 
-// Security headers. The Content-Security-Policy is built here, not in
-// netlify.toml, so it can allow exactly this site's Supabase project.
-const securityHeaders = (supabaseUrl) => {
-  const supabaseOrigin = supabaseUrl ? new URL(supabaseUrl).origin : ''
-  const connect = ["'self'", supabaseOrigin].filter(Boolean).join(' ')
-  return {
-    'Content-Security-Policy': `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${connect}; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'`,
-  }
-}
-
 // Writes dist/_headers for Netlify, and sends the same headers from
-// `npm run preview` so the policy can be tested locally.
-const headersFile = (supabaseUrl) => {
-  const headers = securityHeaders(supabaseUrl)
+// `npm run preview` so the policy can be tested locally. The
+// Content-Security-Policy is built in src/securityHeaders.js, not in
+// netlify.toml, so it can allow exactly this site's Supabase project. It
+// throws when the Supabase URL is missing, so a build can never write a policy
+// that blocks Supabase.
+const headersFile = (headers) => {
   return {
     name: 'headers-file',
     generateBundle() {
@@ -94,7 +88,7 @@ const isSecretKey = (key) => {
   }
 }
 
-const checkEnv = (env) => {
+const checkEnv = (env, { dev }) => {
   for (const [name, value] of Object.entries(env)) {
     if (!name.startsWith('VITE_')) continue
     if (/SERVICE|SECRET/i.test(name) || isSecretKey(value)) {
@@ -109,17 +103,35 @@ const checkEnv = (env) => {
   if (env.VITE_SUPABASE_URL && !env.VITE_TURNSTILE_SITE_KEY) {
     console.warn('[turnstile] VITE_TURNSTILE_SITE_KEY is not set. Login works only while captcha protection is off in Supabase.')
   }
-  if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_ANON_KEY) {
+  if (dev && (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_ANON_KEY)) {
     console.warn('[supabase] VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY is not set. The landing page works; the study app will say it is not connected.')
   }
 }
 
-export default defineConfig(({ mode }) => {
+// A production build needs both Supabase values. Without them the study app
+// can't load and the security header would block Supabase, so stop here.
+const requireSupabase = (env) => {
+  const missing = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'].filter((name) => !env[name])
+  if (missing.length) {
+    throw new Error(
+      `${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} not set. The build stops so it can't ship a study app that ` +
+        'can’t reach Supabase. These live in the Netlify site settings: build with `netlify build`.',
+    )
+  }
+}
+
+export default defineConfig(({ command, mode, isPreview }) => {
   // loadEnv reads .env files and VITE_ variables set in the shell or Netlify.
   const env = loadEnv(mode, process.cwd(), 'VITE_')
-  checkEnv(env)
+  // The dev server may run without Supabase (the landing page still works and
+  // the study app says it's not connected). A build or preview may not.
+  const needsHeaders = command === 'build' || Boolean(isPreview)
+  checkEnv(env, { dev: !needsHeaders })
+  if (needsHeaders) requireSupabase(env)
+  const plugins = [react(), tailwindcss(), htmlConfig(), requireContact(), localForms()]
+  if (needsHeaders) plugins.push(headersFile(securityHeaders(env.VITE_SUPABASE_URL)))
   return {
-    plugins: [react(), tailwindcss(), htmlConfig(), requireContact(), localForms(), headersFile(env.VITE_SUPABASE_URL)],
+    plugins,
     build: {
       rollupOptions: {
         input: { main: 'index.html', privacy: 'privacy.html' },
