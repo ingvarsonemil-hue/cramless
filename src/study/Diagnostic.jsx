@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { BUTTON_ON_NAVY } from '../buttons.js'
+import Timeline from '../Timeline.jsx'
 import { loadContent } from './api.js'
 import { ClockIcon, CloseIcon, PhoneIcon, SourcesIcon, UnlockIcon } from './icons.jsx'
 import {
@@ -31,6 +33,10 @@ import {
 } from './ui.jsx'
 
 const MIN_LOADING_MS = 900
+
+// The results page uses the landing page's navy buttons. The save box is
+// navy, so its button is the white one.
+const RESULTS_BUTTON = `${BUTTON_ON_NAVY} h-14 w-full px-5 text-[17px]`
 
 function Feature({ icon, title, detail }) {
   return (
@@ -197,6 +203,17 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
         10 questions is a rough first read. Your daily sessions sharpen it.
       </p>
 
+      {focus.length > 0 && (
+        // A little wider than the page on a laptop, so the 9 units fit across.
+        <div className="mt-6 rounded-2xl border-[1.5px] border-ink/15 bg-white p-3 lg:-mx-24 lg:p-5">
+          <Timeline
+            units={units}
+            marked={focus}
+            label={`The 9 APUSH units in order, with Units ${focusText} marked`}
+          />
+        </div>
+      )}
+
       {weak.length > 0 ? (
         <>
           <h2 className={`${H2} mt-7`}>Where to start</h2>
@@ -261,7 +278,7 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
                 ? 'Your daily sessions still work and will find your weak units as you go.'
                 : `Each day: 15 minutes of questions${focus.length ? `, with more from Units ${focusText}` : ''}.`}
             </p>
-            <Link to="/study" className={`${PRIMARY} mt-5`}>
+            <Link to="/study" className={`${RESULTS_BUTTON} mt-5`}>
               Start today’s 15 minutes
             </Link>
           </>
@@ -274,7 +291,7 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
             {saveState === 'local-failed' && (
               <p className="mt-2 text-sm">This browser won’t keep your results until you log in, so log in now or you may need to retake it.</p>
             )}
-            <Link to="/login" className={`${PRIMARY} mt-5`}>
+            <Link to="/login" className={`${RESULTS_BUTTON} mt-5`}>
               Save my results
             </Link>
             <p className="mt-3 text-center text-sm">No password. We email you a login code.</p>

@@ -1,5 +1,7 @@
 import { APP_NAME, CONTACT_EMAIL, TAGLINE } from './config.js'
+import { BUTTON_NAVY, BUTTON_ON_NAVY, BUTTON_OUTLINE } from './buttons.js'
 import { withSource } from './source.js'
+import Timeline from './Timeline.jsx'
 
 const STEPS = [
   ['Take the diagnostic', '10 questions across all 9 units. You’ll see which ones to practice first.'],
@@ -19,6 +21,9 @@ const QUESTIONS = [
   ['Does it cost anything?', 'No. Cramless is free.'],
 ]
 
+// An example result for the hero: three high-weight units marked.
+const EXAMPLE_WEAK = [3, 5, 7]
+
 const CONTAINER = 'mx-auto w-full max-w-5xl px-4 sm:px-6'
 const H2 = 'font-display text-4xl font-black tracking-[-0.03em]'
 
@@ -31,10 +36,7 @@ export default function App() {
       <header className="sticky top-0 z-10 border-b border-ink/20 bg-page">
         <div className={`${CONTAINER} flex min-h-[4.5rem] items-center justify-between gap-4`}>
           <span className="font-display text-2xl font-black">{APP_NAME}</span>
-          <a
-            href={diagnostic}
-            className="press inline-flex min-h-11 items-center rounded-[10px] bg-blue px-4 font-semibold text-white hover:bg-blue-deep active:bg-blue-deep"
-          >
+          <a href={diagnostic} className={`${BUTTON_OUTLINE} min-h-11 px-4`}>
             Free diagnostic
           </a>
         </div>
@@ -51,13 +53,13 @@ export default function App() {
               until the exam.
             </p>
             <div className="mt-6 max-w-2xl">
-              <a
-                href={diagnostic}
-                className="press inline-flex h-13 w-full items-center justify-center rounded-[10px] bg-blue px-5 font-semibold text-white hover:bg-blue-deep active:bg-blue-deep sm:w-auto"
-              >
+              <a href={diagnostic} className={`${BUTTON_NAVY} h-13 w-full px-5 sm:w-auto`}>
                 Take the free diagnostic
               </a>
               <p className="mt-2 text-sm text-muted">10 questions · about 10 minutes · no login</p>
+            </div>
+            <div className="mt-10 rounded-2xl border-[1.5px] border-ink/15 bg-white p-4 sm:p-6">
+              <Timeline marked={EXAMPLE_WEAK} label="The 9 APUSH units from 1491 to today, with 3 weak units marked" />
             </div>
           </section>
 
@@ -91,10 +93,7 @@ export default function App() {
             <div className="max-w-2xl">
               <h2 className={H2}>See where you stand</h2>
               <p className="mt-3 mb-6 text-lg">10 questions, about 10 minutes, no login. Then practice what you missed.</p>
-              <a
-                href={diagnostic}
-                className="press inline-flex h-13 w-full items-center justify-center rounded-[10px] bg-white px-5 font-semibold text-ink hover:bg-white/90 sm:w-auto"
-              >
+              <a href={diagnostic} className={`${BUTTON_ON_NAVY} h-13 w-full px-5 sm:w-auto`}>
                 Take the free diagnostic
               </a>
             </div>
