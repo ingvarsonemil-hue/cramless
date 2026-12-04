@@ -93,7 +93,7 @@ export default function Timeline({ units = COURSE_UNITS, marked = [], label, col
           aria-controls={listId}
           className="mt-1 ml-7 min-h-12 cursor-pointer border-0 bg-transparent px-0 font-semibold text-ink underline underline-offset-4 hover:text-blue @2xl:hidden"
         >
-          {showAll ? 'Show fewer' : `Show all ${units.length}`}
+          {showAll ? 'Show fewer' : `Show all ${units.length} units`}
         </button>
       )}
     </div>
