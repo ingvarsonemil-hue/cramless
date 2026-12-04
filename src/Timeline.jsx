@@ -5,6 +5,8 @@
 // It reads its own width, not the screen's: across in a wide box, down in a
 // narrow one, so a 375px phone gets a readable vertical list.
 
+import { useId, useState } from 'react'
+
 // The 9 periods, as in supabase/seed.sql. The landing page can't load them
 // from Supabase, and they only change when the College Board changes the course.
 export const COURSE_UNITS = [
@@ -24,19 +26,30 @@ const splitPeriod = (period) => {
   return { from, to }
 }
 
-export default function Timeline({ units = COURSE_UNITS, marked = [], label, className = '' }) {
+// `collapsible`: in a narrow box, show only the marked units at first, with a
+// toggle for all 9, so what comes after the timeline isn't pushed off a phone.
+// A wide box always shows all 9 across.
+export default function Timeline({ units = COURSE_UNITS, marked = [], label, collapsible = false, className = '' }) {
   const rank = new Map(marked.map((id, i) => [id, i + 1]))
+  const [showAll, setShowAll] = useState(false)
+  const listId = useId()
+  const canCollapse = collapsible && marked.length > 0 && marked.length < units.length
+  const collapsed = canCollapse && !showAll
   return (
     <div className={`@container ${className}`}>
-      <ol aria-label={label} className="grid list-none p-0 @2xl:grid-cols-9">
+      <ol id={listId} aria-label={label} className="grid list-none p-0 @2xl:grid-cols-9">
         {units.map((unit, i) => {
           const order = rank.get(unit.id)
           const isMarked = Boolean(order)
           const { from, to } = splitPeriod(unit.period)
           const first = i === 0
           const last = i === units.length - 1
+          const hidden = collapsed && !isMarked
           return (
-            <li key={unit.id} className="relative flex items-center gap-3 @2xl:flex-col @2xl:items-stretch @2xl:gap-0">
+            <li
+              key={unit.id}
+              className={`relative items-center gap-3 @2xl:flex @2xl:flex-col @2xl:items-stretch @2xl:gap-0 ${hidden ? 'hidden' : 'flex'}`}
+            >
               {/* The rail: down the left side when narrow, across the top when wide. */}
               <span aria-hidden="true" className="relative flex w-4 shrink-0 self-stretch justify-center @2xl:h-4 @2xl:w-auto @2xl:items-center">
                 <span
@@ -72,6 +85,17 @@ export default function Timeline({ units = COURSE_UNITS, marked = [], label, cla
           )
         })}
       </ol>
+      {canCollapse && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          aria-expanded={showAll}
+          aria-controls={listId}
+          className="mt-1 ml-7 min-h-12 cursor-pointer border-0 bg-transparent px-0 font-semibold text-ink underline underline-offset-4 hover:text-blue @2xl:hidden"
+        >
+          {showAll ? 'Show fewer' : `Show all ${units.length}`}
+        </button>
+      )}
     </div>
   )
 }

@@ -195,7 +195,7 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
       <p className="font-semibold text-muted">Diagnostic done</p>
       <h1 className={`${H1_BIG} mt-1`}>
         You got{' '}
-        <span className="bg-marker px-1 tabular-nums box-decoration-clone">
+        <span className="tabular-nums">
           {correct} of {results.length}
         </span>
       </h1>
@@ -209,6 +209,7 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
           <Timeline
             units={units}
             marked={focus}
+            collapsible
             label={`The 9 APUSH units in order, with Units ${focusText} marked`}
           />
         </div>
@@ -254,19 +255,7 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
         </>
       )}
 
-      {rightUnits.length > 0 && (
-        <>
-          <p className="mt-5 mb-2 text-[15px] font-semibold">You got these right</p>
-          <div className="flex flex-wrap gap-2">
-            {rightUnits.map((u) => (
-              <span key={u.id} className="rounded-full border-[1.5px] border-ink/15 bg-white px-3 py-2 text-sm font-semibold">
-                Unit {u.id}
-              </span>
-            ))}
-          </div>
-        </>
-      )}
-
+      {/* Right under the weak units, so a phone reaches the save button soon. */}
       <section className="on-ink mt-7 rounded-2xl bg-ink px-5 py-6 text-white">
         {signedIn ? (
           <>
@@ -298,6 +287,20 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
           </>
         )}
       </section>
+
+      {rightUnits.length > 0 && (
+        <>
+          <p className="mt-7 mb-2 text-[15px] font-semibold">You got these right</p>
+          <div className="flex flex-wrap gap-2">
+            {rightUnits.map((u) => (
+              <span key={u.id} className="rounded-full border-[1.5px] border-ink/15 bg-white px-3 py-2 text-sm font-semibold">
+                Unit {u.id}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+
       <button type="button" onClick={onRetake} className={`${TEXT_LINK} mt-4 w-full cursor-pointer text-blue`}>
         Retake the diagnostic
       </button>

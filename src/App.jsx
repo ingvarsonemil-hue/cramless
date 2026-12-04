@@ -59,6 +59,7 @@ export default function App() {
               <p className="mt-2 text-sm text-muted">10 questions · about 10 minutes · no login</p>
             </div>
             <div className="mt-10 rounded-2xl border-[1.5px] border-ink/15 bg-white p-4 sm:p-6">
+              <p className="mb-3 text-sm font-semibold text-muted">Example result</p>
               <Timeline marked={EXAMPLE_WEAK} label="The 9 APUSH units from 1491 to today, with 3 weak units marked" />
             </div>
           </section>
