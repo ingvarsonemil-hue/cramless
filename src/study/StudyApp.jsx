@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import posthog from '../lib/posthog.js'
 import { initialAuthHash, supabase, supabaseConfigured } from '../lib/supabase.js'
 import Account, { AccountDeleted } from './Account.jsx'
 import Admin from './Admin.jsx'
@@ -62,6 +63,22 @@ export default function StudyApp() {
 
   // Once logged in, save any diagnostic taken on this phone.
   const userId = session?.user?.id
+  const userEmail = session?.user?.email
+
+  // Tie PostHog to the Supabase user id (never the email) once, when the user is
+  // known (login or an already-logged-in page load), and reset on logout.
+  const loggedOut = session === null
+  const identifiedRef = useRef(false)
+  useEffect(() => {
+    if (userId) {
+      posthog.identify(userId, userEmail ? { email: userEmail } : undefined)
+      identifiedRef.current = true
+    } else if (loggedOut && identifiedRef.current) {
+      posthog.reset()
+      identifiedRef.current = false
+    }
+  }, [userId, userEmail, loggedOut])
+
   useEffect(() => {
     if (!userId) {
       setTimeZone(null)

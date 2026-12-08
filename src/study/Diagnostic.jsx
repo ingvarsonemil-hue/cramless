@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BUTTON_ON_NAVY } from '../buttons.js'
 import Timeline from '../Timeline.jsx'
+import posthog from '../lib/posthog.js'
 import { loadContent } from './api.js'
 import { ClockIcon, CloseIcon, PhoneIcon, SourcesIcon, UnlockIcon } from './icons.jsx'
 import {
@@ -332,6 +333,7 @@ export default function Diagnostic() {
 
   const begin = (fresh) => {
     const start = fresh ? { startedAt: new Date().toISOString(), answers: [] } : progressRef.current
+    if (fresh) posthog.capture('diagnostic_started', { num_questions: questions.length, signed_in: Boolean(session) })
     if (fresh) clearDiagnosticProgress()
     progressRef.current = start
     setProgress(start)
@@ -360,6 +362,18 @@ export default function Diagnostic() {
       )
     } else {
       state = writeLocalDiagnostic(result) ? 'local' : 'local-failed'
+    }
+    posthog.capture('diagnostic_completed', {
+      num_questions: questions.length,
+      num_answered: scored.length,
+      num_correct: scored.filter((r) => r.isCorrect).length,
+      save_state: state,
+      signed_in: Boolean(session),
+    })
+    if (state === 'error' || state === 'local-failed') {
+      posthog.logger.warn('diagnostic result could not be saved', { save_state: state, signed_in: Boolean(session) })
+    } else {
+      posthog.logger.info('diagnostic completed', { num_answered: scored.length, save_state: state })
     }
     clearDiagnosticProgress()
     const wait = MIN_LOADING_MS - (Date.now() - started)

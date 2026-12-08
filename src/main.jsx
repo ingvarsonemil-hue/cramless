@@ -5,6 +5,7 @@ import '@fontsource/figtree/latin-400.css'
 import '@fontsource/figtree/latin-600.css'
 import './index.css'
 import App from './App.jsx'
+import './lib/posthog.js'
 import { rememberSource } from './source.js'
 
 // Remember ?src= (for example ?src=tiktok) on this device, wherever the student lands.

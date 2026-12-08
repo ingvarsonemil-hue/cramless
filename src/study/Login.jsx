@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import posthog from '../lib/posthog.js'
 import { supabase } from '../lib/supabase.js'
 import { signupSource } from '../source.js'
 import { phoneTimeZone } from './days.js'
@@ -92,7 +93,11 @@ function CodeStep({ email, onChangeEmail }) {
     const { error: err } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
     setBusy(false)
     // On success, StudyApp sees the new login and moves on.
+    if (!err) posthog.capture('login_code_verified')
     if (err) {
+      const reason = /failed to fetch|network/i.test(String(err.message)) ? 'network' : /rate limit|too many/i.test(String(err.message)) ? 'rate_limited' : 'invalid_code'
+      posthog.capture('login_code_failed', { reason })
+      posthog.logger.warn('login code verification failed', { reason })
       setError(
         /failed to fetch|network/i.test(String(err.message))
           ? 'That didn’t go through. Check your connection and try again.'
@@ -134,6 +139,7 @@ function CodeStep({ email, onChangeEmail }) {
     setSending(false)
     if (err) setError(sendError(err))
     else {
+      posthog.capture('login_code_resent')
       setDigits('')
       setNotice('New code sent. Use the newest email.')
       startCooldown()
@@ -236,7 +242,10 @@ function EmailStep({ initialEmail, onSent }) {
     const { error } = await requestCode(clean, { newAccountOk: true, captcha })
     setBusy(false)
     if (error) setErrors({ form: sendError(error) })
-    else onSent(clean)
+    else {
+      posthog.capture('login_code_requested', { has_local_diagnostic: Boolean(local) })
+      onSent(clean)
+    }
   }
 
   return (

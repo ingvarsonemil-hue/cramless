@@ -8,6 +8,10 @@
 
 const SUPABASE_ORIGIN = /^https:\/\/[a-z0-9-]+\.supabase\.co$/
 
+// PostHog serves its ingestion API and lazy-loaded scripts from subdomains of
+// posthog.com (for example eu.i.posthog.com and eu-assets.i.posthog.com).
+const POSTHOG_SOURCE = 'https://*.posthog.com'
+
 export const supabaseOrigin = (supabaseUrl) => {
   if (!supabaseUrl) {
     throw new Error(
@@ -28,8 +32,8 @@ export const supabaseOrigin = (supabaseUrl) => {
 }
 
 export const securityHeaders = (supabaseUrl) => {
-  const connect = `'self' ${supabaseOrigin(supabaseUrl)}`
+  const connect = `'self' ${supabaseOrigin(supabaseUrl)} ${POSTHOG_SOURCE}`
   return {
-    'Content-Security-Policy': `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${connect}; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'self' https://challenges.cloudflare.com ${POSTHOG_SOURCE}; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${connect}; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'`,
   }
 }
