@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { completeFinishedSessions, completeSession, loadContent, loadMyHistory, loadMySessions, loadOpenSession, recordAnswer, startSession } from './api.js'
 import { clock, completedDays, currentStreak, dayKey, MIN_DAILY_ANSWERS, startOfDay } from './days.js'
+import posthog from '../lib/posthog.js'
 import { ClockIcon, CloseIcon, FlameIcon, RepeatIcon } from './icons.jsx'
 import { hasSeenAllNote, markSeenAllNote, readTimer, writeTimer } from './localDiagnostic.js'
 import { percent, pickDailyQuestions, rankUnits, unitCoverage, unitStats, WEAK_UNIT_COUNT } from './plan.js'
@@ -375,6 +376,7 @@ export default function Session() {
       .then((id) => {
         sessionId.current = id
         writeTimer(id, seconds)
+        posthog.capture('study_session_started', { num_questions: plan.questions.length, focus_units: plan.focus })
         return id
       })
       .catch((err) => {
@@ -388,8 +390,16 @@ export default function Session() {
     setResults(finished)
     setFinishError(null)
     try {
-      setScore(await completeSession(sessionId.current))
+      const done = await completeSession(sessionId.current)
+      setScore(done)
+      posthog.capture('study_session_completed', {
+        num_questions: done?.num_questions ?? finished.length,
+        num_correct: done?.num_correct ?? finished.filter((r) => r.isCorrect).length,
+        duration_seconds: seconds,
+      })
+      posthog.logger.info('study session completed', { num_questions: finished.length, duration_seconds: seconds })
     } catch (err) {
+      posthog.logger.error('study session completion failed', { error_name: err?.name, num_answered: finished.length })
       setFinishError(err)
     }
   }
@@ -490,6 +500,7 @@ export default function Session() {
           onKeepGoing={() => setQuitOpen(false)}
           onQuit={() => {
             setQuitOpen(false)
+            posthog.capture('study_session_quit', { num_answered: answeredCount, num_questions: total })
             navigate('/study')
           }}
           onEnd={() => {

@@ -6,12 +6,19 @@ const URL = 'https://pcdcsocekqllsubmlcwq.supabase.co'
 
 test('the policy lets the study app reach Supabase', () => {
   const csp = securityHeaders(URL)['Content-Security-Policy']
-  assert.match(csp, /connect-src 'self' https:\/\/pcdcsocekqllsubmlcwq\.supabase\.co;/)
+  assert.match(csp, /connect-src 'self' https:\/\/pcdcsocekqllsubmlcwq\.supabase\.co /)
 })
 
 test('a trailing slash or path still gives the bare origin', () => {
   const csp = securityHeaders(`${URL}/`)['Content-Security-Policy']
-  assert.match(csp, /connect-src 'self' https:\/\/pcdcsocekqllsubmlcwq\.supabase\.co;/)
+  assert.match(csp, /connect-src 'self' https:\/\/pcdcsocekqllsubmlcwq\.supabase\.co /)
+})
+
+test('the policy lets PostHog load its scripts and receive events', () => {
+  const csp = securityHeaders(URL)['Content-Security-Policy']
+  assert.match(csp, /script-src [^;]*https:\/\/\*\.posthog\.com/)
+  assert.match(csp, /connect-src [^;]*https:\/\/\*\.posthog\.com/)
+  assert.match(csp, /worker-src 'self' blob:/)
 })
 
 test('no Supabase URL stops the build instead of writing connect-src self only', () => {

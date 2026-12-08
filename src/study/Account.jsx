@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { CONTACT_EMAIL } from '../config.js'
+import posthog from '../lib/posthog.js'
 import { supabase } from '../lib/supabase.js'
 import { deleteMyAccount, loadMyHistory, loadMySessions } from './api.js'
 import { completedDays, currentStreak } from './days.js'
@@ -22,6 +23,7 @@ function DeleteSheet({ email, counts, onCancel }) {
     setError(null)
     try {
       await deleteMyAccount()
+      posthog.capture('account_deleted', { num_sessions: counts.sessions, num_answers: counts.answers })
       clearAllLocal()
       navigate('/account/deleted', { replace: true })
     } catch (err) {
@@ -95,6 +97,7 @@ export default function Account() {
   }
 
   const logOut = async () => {
+    posthog.capture('user_logged_out')
     await supabase.auth.signOut()
     navigate('/diagnostic')
   }
