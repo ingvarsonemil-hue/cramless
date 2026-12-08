@@ -32,11 +32,11 @@ test('the policy lets PostHog EU receive stats, and nothing more', () => {
   const csp = securityHeaders(URL)['Content-Security-Policy']
   assert.equal(
     directive(csp, 'connect-src'),
-    "connect-src 'self' https://pcdcsocekqllsubmlcwq.supabase.co https://eu.i.posthog.com https://eu-assets.i.posthog.com",
+    "connect-src 'self' https://pcdcsocekqllsubmlcwq.supabase.co https://eu.i.posthog.com",
   )
   // No PostHog scripts (recordings, surveys, toolbar) and no US cloud.
   assert.doesNotMatch(directive(csp, 'script-src'), /posthog/)
-  assert.doesNotMatch(csp, /us\.i\.posthog|us-assets|\*\.posthog/)
+  assert.doesNotMatch(csp, /us\.i\.posthog|-assets\.i\.posthog|\*\.posthog/)
 })
 
 test('adding PostHog did not loosen the Supabase check: no URL still stops the build', () => {

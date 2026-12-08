@@ -9,10 +9,10 @@
 const SUPABASE_ORIGIN = /^https:\/\/[a-z0-9-]+\.supabase\.co$/
 
 // PostHog (EU cloud) for anonymous usage stats, see src/analytics.js. Events
-// go to eu.i.posthog.com; the project's settings are read from
-// eu-assets.i.posthog.com. Both are fetch requests only: analytics.js turns
-// off every PostHog feature that would load a script, so script-src stays as is.
-export const POSTHOG_ORIGINS = ['https://eu.i.posthog.com', 'https://eu-assets.i.posthog.com']
+// are sent to eu.i.posthog.com and nothing else: analytics.js turns off
+// feature flags and remote config (which would read from eu-assets) and every
+// feature that would load a script, so script-src stays as is.
+export const POSTHOG_ORIGINS = ['https://eu.i.posthog.com']
 
 export const supabaseOrigin = (supabaseUrl) => {
   if (!supabaseUrl) {
