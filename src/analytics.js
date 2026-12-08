@@ -14,8 +14,15 @@
 //
 // The landing page and the study app are separate page loads, so the landing
 // page passes its random anonymous ID to /diagnostic as ?aid=, and the study
-// app starts with it and removes it from the address bar. That keeps one
-// student's funnel connected without storing anything in the browser.
+// app starts with it and removes it from the address bar. The same ID rides
+// along wherever a new page load can start before login: study-app links
+// opened in a new tab, and the login link in the code email (which often
+// opens in another tab or browser). That keeps one student one person in
+// PostHog without storing anything in the browser. A hard reload still starts
+// a new ID, since the ID is only in page memory.
+//
+// Only an anonymous ID ever goes in a URL: once identify() has run, there is
+// none to pass on, so the Supabase user id never appears in a link.
 //
 // posthog-js loads as a separate download after the page, so it never slows
 // the landing page. Calls made before it loads wait in a queue.
@@ -112,6 +119,18 @@ export const posthogConfig = (aid) => ({
 let queue = []
 let client = null
 let loading = null
+// This page's anonymous ID, while there is one (null once identified).
+let anonId = null
+
+const validAid = (id) => (typeof id === 'string' && AID.test(id) ? id : null)
+const newAid = () => validAid(globalThis.crypto?.randomUUID?.() ?? null)
+
+// The anonymous ID to pass on to the next page load, or null.
+export const anonymousId = () => anonId
+
+// Where the login link in the code email (and the signup confirmation link)
+// lands: /study, with this page's anonymous ID so the new tab continues it.
+export const authRedirectUrl = (origin, aid = anonId) => withAid(`${origin}/study`, validAid(aid))
 
 const run = (fn) => {
   if (client) fn(client)
@@ -119,12 +138,14 @@ const run = (fn) => {
 }
 
 // Starts PostHog once per page load. `aid` is the anonymous ID to use; the
-// landing page makes a new one, the study app takes it from ?aid=.
-export const startAnalytics = (aid) => {
-  if (loading || !KEY || typeof window === 'undefined') return
-  loading = import('posthog-js')
+// landing page makes a new one, the study app takes it from ?aid= or makes
+// one. `key` and `load` are only replaced in tests.
+export const startAnalytics = (aid, { key = KEY, load = () => import('posthog-js') } = {}) => {
+  if (loading || !key || typeof window === 'undefined') return
+  anonId = validAid(aid)
+  loading = load()
     .then(({ default: posthog }) => {
-      posthog.init(KEY, posthogConfig(aid))
+      posthog.init(key, posthogConfig(anonId))
       client = posthog
       for (const fn of queue) fn(posthog)
       queue = []
@@ -141,15 +162,29 @@ export const track = (event, props = {}) => run((ph) => ph.capture(event, { src:
 
 // Only the Supabase user id, never an email.
 export const identifyUser = (userId) => {
-  if (userId) run((ph) => ph.get_distinct_id() !== userId && ph.identify(userId))
+  if (!userId) return
+  anonId = null
+  run((ph) => ph.get_distinct_id() !== userId && ph.identify(userId))
 }
 
 // On log out and account deletion: forget the user and start a new anonymous ID.
-export const resetAnalytics = () => run((ph) => ph.reset())
+export const resetAnalytics = () =>
+  run((ph) => {
+    ph.reset()
+    anonId = validAid(ph.get_distinct_id())
+  })
 
-// For the study app: start with the landing page's ?aid= and take it out of the address bar.
-export const startStudyAnalytics = () => {
+// The landing page's anonymous ID: a new random one.
+export const startLandingAnalytics = () => {
+  startAnalytics(newAid())
+  return anonId
+}
+
+// For the study app: continue the ?aid= this page was opened with (from the
+// landing page, a link opened in a new tab, or the login email), and take it
+// out of the address bar. Without one, start a new random ID.
+export const startStudyAnalytics = (options) => {
   const aid = aidFromSearch(window.location.search)
   if (aid) window.history.replaceState(window.history.state, '', withoutAid(window.location))
-  startAnalytics(aid)
+  startAnalytics(aid ?? newAid(), options)
 }

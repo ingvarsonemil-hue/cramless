@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { EVENTS, identifyUser, track } from '../analytics.js'
+import { authRedirectUrl, EVENTS, identifyUser, track } from '../analytics.js'
 import { supabase } from '../lib/supabase.js'
 import { signupSource } from '../source.js'
 import { phoneTimeZone } from './days.js'
@@ -54,7 +54,8 @@ const requestCode = async (email, { newAccountOk, captcha }) => {
   const result = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: `${window.location.origin}/study`,
+      // Carries the anonymous stats ID, so the tab the link opens stays the same student.
+      emailRedirectTo: authRedirectUrl(window.location.origin),
       shouldCreateUser: newAccountOk,
       ...(captchaToken ? { captchaToken } : {}),
       ...(newAccountOk ? { data: { age_13_confirmed: true, time_zone: phoneTimeZone(), source: signupSource() } } : {}),

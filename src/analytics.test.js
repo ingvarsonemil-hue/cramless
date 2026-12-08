@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { aidFromSearch, POSTHOG_HOST, posthogConfig, safeUrl, scrubEvent, withAid, withoutAid } from './analytics.js'
+import { aidFromSearch, authRedirectUrl, POSTHOG_HOST, posthogConfig, safeUrl, scrubEvent, withAid, withoutAid } from './analytics.js'
 
 const AID = '0b8f3a52-6c1e-4d7a-9f20-3e5b6c7d8e9f'
 
@@ -47,4 +47,19 @@ test('URLs sent to PostHog keep only the path and ?src=, never a login token', (
   assert.equal(event.properties.$current_url, 'https://trycramless.com/study')
   assert.equal(event.properties.src, 'tiktok')
   assert.equal(event.$set_once.$initial_current_url, 'https://trycramless.com/?src=tt1')
+})
+
+test('the login email link lands on /study with the anonymous ID', () => {
+  const origin = 'https://trycramless.com'
+  assert.equal(authRedirectUrl(origin, AID), `${origin}/study?aid=${AID}`)
+  // No ID (stats off, or already identified): the plain address as before.
+  assert.equal(authRedirectUrl(origin, null), `${origin}/study`)
+  assert.equal(authRedirectUrl(origin, 'not-an-id'), `${origin}/study`)
+})
+
+test('the email link’s ?aid= is read, then removed without touching the login #hash', () => {
+  // Supabase adds the login after the # of the redirect address.
+  const landed = new URL(`https://trycramless.com/study?aid=${AID}#access_token=abc&type=magiclink`)
+  assert.equal(aidFromSearch(landed.search), AID)
+  assert.equal(withoutAid(landed), '/study#access_token=abc&type=magiclink')
 })

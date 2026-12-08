@@ -5,7 +5,7 @@ import '@fontsource/figtree/latin-400.css'
 import '@fontsource/figtree/latin-600.css'
 import './index.css'
 import App from './App.jsx'
-import { EVENTS, startAnalytics, startStudyAnalytics, track } from './analytics.js'
+import { EVENTS, startLandingAnalytics, startStudyAnalytics, track } from './analytics.js'
 import { rememberSource } from './source.js'
 
 // Remember ?src= (for example ?src=tiktok) on this device, wherever the student lands.
@@ -21,8 +21,7 @@ const isLanding = window.location.pathname === '/' || window.location.pathname =
 // funnel stays connected without cookies or storage.
 let aid = null
 if (isLanding) {
-  aid = globalThis.crypto?.randomUUID?.() ?? null
-  startAnalytics(aid)
+  aid = startLandingAnalytics()
   track(EVENTS.landingViewed)
 } else {
   startStudyAnalytics()
