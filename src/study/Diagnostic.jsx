@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { EVENTS, track } from '../analytics.js'
 import { BUTTON_ON_NAVY } from '../buttons.js'
 import Timeline from '../Timeline.jsx'
 import { loadContent } from './api.js'
@@ -332,7 +333,10 @@ export default function Diagnostic() {
 
   const begin = (fresh) => {
     const start = fresh ? { startedAt: new Date().toISOString(), answers: [] } : progressRef.current
-    if (fresh) clearDiagnosticProgress()
+    if (fresh) {
+      clearDiagnosticProgress()
+      track(EVENTS.diagnosticStarted)
+    }
     progressRef.current = start
     setProgress(start)
     setStage('quiz')
@@ -352,6 +356,14 @@ export default function Diagnostic() {
       .map((a) => content.byId.get(a.questionId))
       .map((question, i) => question && { question, chosenIndex: all[i].chosenIndex, isCorrect: all[i].chosenIndex === question.answer_index })
       .filter(Boolean)
+    // The score and the 3 weakest unit ids only: never the answers themselves.
+    const weakUnitIds = weakUnitsFromDiagnostic(
+      content.units,
+      scored.map((r) => ({ unit_id: r.question.unit_id, is_correct: r.isCorrect })),
+    )
+      .slice(0, WEAK_UNIT_COUNT)
+      .map((s) => s.unitId)
+    track(EVENTS.diagnosticCompleted, { score: scored.filter((r) => r.isCorrect).length, weak_unit_ids: weakUnitIds })
     let state
     if (session) {
       state = await saveDiagnosticToAccount(result).then(

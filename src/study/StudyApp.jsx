@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { EVENTS, identifyUser, track } from '../analytics.js'
 import { initialAuthHash, supabase, supabaseConfigured } from '../lib/supabase.js'
 import Account, { AccountDeleted } from './Account.jsx'
 import Admin from './Admin.jsx'
@@ -27,6 +28,7 @@ const PRIVATE = new Set(['/study', '/session', '/account', '/admin'])
 const hashParams = new URLSearchParams(initialAuthHash.replace(/^#/, ''))
 const arrivedFromLink = hashParams.has('access_token')
 const linkFailed = hashParams.has('error') || hashParams.has('error_code')
+let linkCounted = false
 
 function NotConfigured() {
   return (
@@ -62,6 +64,15 @@ export default function StudyApp() {
 
   // Once logged in, save any diagnostic taken on this phone.
   const userId = session?.user?.id
+  // Stats know a logged-in student by their Supabase user id only.
+  // A login code is counted in Login.jsx; a login link lands here instead.
+  useEffect(() => {
+    identifyUser(userId)
+    if (userId && arrivedFromLink && !linkCounted) {
+      linkCounted = true
+      track(EVENTS.signedIn)
+    }
+  }, [userId])
   useEffect(() => {
     if (!userId) {
       setTimeZone(null)

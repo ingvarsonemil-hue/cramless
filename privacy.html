@@ -26,13 +26,17 @@
           <ul class="short mt-3">
             <li>Waitlist: if you joined before launch, we keep what you typed into the form, to tell you Cramless is open.</li>
             <li>Account: we keep your email and your practice answers. Nothing else.</li>
-            <li>No ads, no trackers, and we never sell your data.</li>
+            <li>No ads, and we never sell your data. We count anonymous usage stats with PostHog (EU), with no recordings and no cookies.</li>
             <li>Delete your account any time from <strong>Account</strong>, and it’s all gone right away.</li>
           </ul>
         </section>
 
         <h2>Without an account</h2>
-        <p>You can take the diagnostic without logging in. Your answers stay in your own browser and are not sent to us. The site sets no advertising cookies and has no trackers. It saves a few small notes in your own browser: your diagnostic answers until you log in, which link brought you here, and your login so you stay signed in.</p>
+        <p>You can take the diagnostic without logging in. Your answers stay in your own browser and are not sent to us. The site sets no advertising cookies and has no advertising trackers. It saves a few small notes in your own browser: your diagnostic answers until you log in, which link brought you here, and your login so you stay signed in.</p>
+
+        <h2>Usage stats</h2>
+        <p>To see where students get stuck, we count a few steps anonymously with PostHog, hosted in the EU: opening this site, starting and finishing the diagnostic, asking for a login code, logging in, and starting and finishing a daily session. With each step we note which link brought you here. Finishing the diagnostic also sends your score and the numbers of your 3 weakest units; finishing a session sends how many questions you answered.</p>
+        <p>We never send your name, your email or your answers. There are no screen recordings and no cookies, and nothing is saved in your browser for it: the anonymous ID lasts only while the page is open. When you log in, the steps are linked to a random account number, never your email. Logging out or deleting your account starts a new anonymous ID.</p>
 
         <h2>If you joined the waitlist</h2>
         <p>The waitlist is closed. From people who joined it, we collected:</p>
@@ -56,7 +60,7 @@
         <p>We don’t collect your name, school, location or phone number.</p>
         <p>Your email is used only to send you login codes. Your answers show your progress and decide which units your daily sessions focus on. We also count how many students complete a session each week. That count is a number, not a list of names.</p>
         <p>When you ask for a login code, Cloudflare Turnstile checks that the request comes from a person and not a bot, so nobody can flood inboxes with codes. To do that, Cloudflare looks at technical information about your browser and device. It doesn’t ask for your name or email.</p>
-        <p>Accounts and answers are stored by Supabase, our database provider. Only you can see your own answers; the database blocks other students from reading them. Netlify, Supabase and Cloudflare may keep data on servers outside your country.</p>
+        <p>Accounts and answers are stored by Supabase, our database provider. Only you can see your own answers; the database blocks other students from reading them. Netlify, Supabase, Cloudflare and PostHog may keep data on servers outside your country.</p>
 
         <h2>Deleting your account</h2>
         <p>Open <strong>Account</strong> while logged in and tap <strong>Delete my account</strong>. After you confirm, your email, your diagnostic, every answer and every session are deleted straight away. This can’t be undone. We also clear your results from that browser.</p>

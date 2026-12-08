@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { resetAnalytics } from '../analytics.js'
 import { supabase } from '../lib/supabase.js'
 import { loadAdmin } from './api.js'
 import { isNotAdmin } from './errors.js'
@@ -45,6 +46,7 @@ export default function Admin() {
             type="button"
             onClick={async () => {
               await supabase.auth.signOut()
+              resetAnalytics()
               navigate('/login')
             }}
             className="-mr-3 min-h-12 min-w-16 cursor-pointer border-0 bg-transparent px-3 font-semibold text-ink hover:text-blue"

@@ -168,4 +168,4 @@ Edit `APP_NAME` in `src/config.js`. `TAGLINE` in the same file sets the headline
 
 ## Security headers
 
-`netlify.toml` sets the basic security headers. The Content-Security-Policy is written to `dist/_headers` by `vite.config.js`, so it can allow your Supabase project. If you add an outside script, font or analytics tool, allow it in `securityHeaders` in `vite.config.js`, or the browser will block it.
+`netlify.toml` sets the basic security headers. The Content-Security-Policy is written to `dist/_headers` by `vite.config.js`, so it can allow your Supabase project. If you add an outside script, font or analytics tool, allow it in `src/securityHeaders.js`, or the browser will block it. PostHog (anonymous usage stats, see `src/analytics.js`) is already allowed there.
