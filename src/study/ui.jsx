@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { anonymousId, withAid } from '../analytics.js'
 import { APP_NAME, CONTACT_EMAIL } from '../config.js'
 import { AlertIcon, OfflineIcon, PersonIcon } from './icons.jsx'
 
@@ -25,7 +26,9 @@ export const useLocation = () => {
   return location
 }
 
-// A normal link that switches screens without a full page load.
+// A normal link that switches screens without a full page load. Opened in a
+// new tab it is a full page load, so its address carries the anonymous stats
+// ID (see analytics.js); a plain tap switches screens without it.
 export function Link({ to, className, children, ...rest }) {
   const handleClick = (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
@@ -33,7 +36,7 @@ export function Link({ to, className, children, ...rest }) {
     navigate(to)
   }
   return (
-    <a href={to} onClick={handleClick} className={className} {...rest}>
+    <a href={withAid(to, anonymousId())} onClick={handleClick} className={className} {...rest}>
       {children}
     </a>
   )

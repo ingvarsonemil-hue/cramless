@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { EVENTS, track } from '../analytics.js'
 import { completeFinishedSessions, completeSession, loadContent, loadMyHistory, loadMySessions, loadOpenSession, recordAnswer, startSession } from './api.js'
 import { clock, completedDays, currentStreak, dayKey, MIN_DAILY_ANSWERS, startOfDay } from './days.js'
 import { ClockIcon, CloseIcon, FlameIcon, RepeatIcon } from './icons.jsx'
@@ -360,6 +361,7 @@ export default function Session() {
         const picked = pickDailyQuestions({ units: content.units, questions: content.questions, history })
         setAnsweredCount(0)
         setPlan({ ...base, before: history, seenAllUnits: seenAll(history), questions: picked.questions, startIndex: 0, initialResults: [], initialSeconds: 0 })
+        track(EVENTS.dailySessionStarted)
       })
       .catch((err) => !cancelled && setError(err))
     return () => {
@@ -389,6 +391,7 @@ export default function Session() {
     setFinishError(null)
     try {
       setScore(await completeSession(sessionId.current))
+      track(EVENTS.dailySessionCompleted, { answered: finished.length })
     } catch (err) {
       setFinishError(err)
     }

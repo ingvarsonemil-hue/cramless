@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { authRedirectUrl, EVENTS, identifyUser, track } from '../analytics.js'
 import { supabase } from '../lib/supabase.js'
 import { signupSource } from '../source.js'
 import { phoneTimeZone } from './days.js'
@@ -53,7 +54,8 @@ const requestCode = async (email, { newAccountOk, captcha }) => {
   const result = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: `${window.location.origin}/study`,
+      // Carries the anonymous stats ID, so the tab the link opens stays the same student.
+      emailRedirectTo: authRedirectUrl(window.location.origin),
       shouldCreateUser: newAccountOk,
       ...(captchaToken ? { captchaToken } : {}),
       ...(newAccountOk ? { data: { age_13_confirmed: true, time_zone: phoneTimeZone(), source: signupSource() } } : {}),
@@ -89,9 +91,13 @@ function CodeStep({ email, onChangeEmail }) {
     }
     setBusy(true)
     setError(null)
-    const { error: err } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
+    const { data, error: err } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
     setBusy(false)
-    // On success, StudyApp sees the new login and moves on.
+    // On success, StudyApp sees the new login, identifies the user and moves on.
+    if (!err) {
+      identifyUser(data?.user?.id)
+      track(EVENTS.signedIn)
+    }
     if (err) {
       setError(
         /failed to fetch|network/i.test(String(err.message))
@@ -236,7 +242,10 @@ function EmailStep({ initialEmail, onSent }) {
     const { error } = await requestCode(clean, { newAccountOk: true, captcha })
     setBusy(false)
     if (error) setErrors({ form: sendError(error) })
-    else onSent(clean)
+    else {
+      track(EVENTS.loginCodeRequested)
+      onSent(clean)
+    }
   }
 
   return (
@@ -326,7 +335,10 @@ export function LinkExpired({ onDone }) {
     const { error: err } = await requestCode(clean, { newAccountOk: false, captcha })
     setBusy(false)
     if (err) setError(sendError(err))
-    else setSentTo(clean)
+    else {
+      track(EVENTS.loginCodeRequested)
+      setSentTo(clean)
+    }
   }
 
   return (

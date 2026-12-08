@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { CONTACT_EMAIL } from '../config.js'
+import { resetAnalytics } from '../analytics.js'
 import { supabase } from '../lib/supabase.js'
 import { deleteMyAccount, loadMyHistory, loadMySessions } from './api.js'
 import { completedDays, currentStreak } from './days.js'
@@ -22,6 +23,7 @@ function DeleteSheet({ email, counts, onCancel }) {
     setError(null)
     try {
       await deleteMyAccount()
+      resetAnalytics()
       clearAllLocal()
       navigate('/account/deleted', { replace: true })
     } catch (err) {
@@ -96,6 +98,7 @@ export default function Account() {
 
   const logOut = async () => {
     await supabase.auth.signOut()
+    resetAnalytics()
     navigate('/diagnostic')
   }
 

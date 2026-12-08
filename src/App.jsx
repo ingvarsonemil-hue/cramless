@@ -1,5 +1,6 @@
 import { APP_NAME, CONTACT_EMAIL, TAGLINE } from './config.js'
 import { BUTTON_NAVY, BUTTON_ON_NAVY, BUTTON_OUTLINE } from './buttons.js'
+import { withAid } from './analytics.js'
 import { withSource } from './source.js'
 import Timeline from './Timeline.jsx'
 
@@ -27,9 +28,10 @@ const EXAMPLE_WEAK = [3, 5, 7]
 const CONTAINER = 'mx-auto w-full max-w-5xl px-4 sm:px-6'
 const H2 = 'font-display text-4xl font-black tracking-[-0.03em]'
 
-export default function App() {
-  // Keeps ?src= (for example ?src=tiktok) so we know where students came from.
-  const diagnostic = withSource('/diagnostic')
+export default function App({ aid = null }) {
+  // Keeps ?src= (for example ?src=tiktok) so we know where students came from,
+  // and the anonymous stats ID so the funnel stays connected (see analytics.js).
+  const diagnostic = withAid(withSource('/diagnostic'), aid)
 
   return (
     <>

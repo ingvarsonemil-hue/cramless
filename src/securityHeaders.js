@@ -8,6 +8,12 @@
 
 const SUPABASE_ORIGIN = /^https:\/\/[a-z0-9-]+\.supabase\.co$/
 
+// PostHog (EU cloud) for anonymous usage stats, see src/analytics.js. Events
+// are sent to eu.i.posthog.com and nothing else: analytics.js turns off
+// feature flags and remote config (which would read from eu-assets) and every
+// feature that would load a script, so script-src stays as is.
+export const POSTHOG_ORIGINS = ['https://eu.i.posthog.com']
+
 export const supabaseOrigin = (supabaseUrl) => {
   if (!supabaseUrl) {
     throw new Error(
@@ -28,7 +34,7 @@ export const supabaseOrigin = (supabaseUrl) => {
 }
 
 export const securityHeaders = (supabaseUrl) => {
-  const connect = `'self' ${supabaseOrigin(supabaseUrl)}`
+  const connect = [`'self'`, supabaseOrigin(supabaseUrl), ...POSTHOG_ORIGINS].join(' ')
   return {
     'Content-Security-Policy': `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${connect}; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'`,
   }
