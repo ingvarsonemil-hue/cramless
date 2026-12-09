@@ -129,7 +129,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
   checkEnv(env, { dev: !needsHeaders })
   if (needsHeaders) requireSupabase(env)
   const plugins = [react(), tailwindcss(), htmlConfig(), requireContact(), localForms()]
-  if (needsHeaders) plugins.push(headersFile(securityHeaders(env.VITE_SUPABASE_URL)))
+  if (needsHeaders) plugins.push(headersFile(securityHeaders(env.VITE_SUPABASE_URL, env.VITE_SENTRY_DSN)))
   return {
     plugins,
     build: {

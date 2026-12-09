@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { EVENTS, identifyUser, track } from '../analytics.js'
+import { setErrorUser } from '../errorReporting.js'
 import { initialAuthHash, supabase, supabaseConfigured } from '../lib/supabase.js'
 import Account, { AccountDeleted } from './Account.jsx'
 import Admin from './Admin.jsx'
@@ -66,8 +67,10 @@ export default function StudyApp() {
   const userId = session?.user?.id
   // Stats know a logged-in student by their Supabase user id only.
   // A login code is counted in Login.jsx; a login link lands here instead.
+  // Error reports get the same id, and lose it on log out or deletion.
   useEffect(() => {
     identifyUser(userId)
+    setErrorUser(userId)
     if (userId && arrivedFromLink && !linkCounted) {
       linkCounted = true
       track(EVENTS.signedIn)

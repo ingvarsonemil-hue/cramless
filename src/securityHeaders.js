@@ -14,6 +14,22 @@ const SUPABASE_ORIGIN = /^https:\/\/[a-z0-9-]+\.supabase\.co$/
 // feature that would load a script, so script-src stays as is.
 export const POSTHOG_ORIGINS = ['https://eu.i.posthog.com']
 
+// Sentry error reports, see src/errorReporting.js. Only the exact ingest host
+// from VITE_SENTRY_DSN is allowed, and only when a DSN is set. Sentry needs no
+// script-src: the SDK is bundled into the app.
+const SENTRY_DSN = /^https:\/\/[0-9a-f]+@o\d+\.ingest\.(?:de\.|us\.)?sentry\.io\/\d+$/
+
+export const sentryOrigin = (dsn) => {
+  if (!dsn) return null
+  if (!SENTRY_DSN.test(dsn)) {
+    throw new Error(
+      'VITE_SENTRY_DSN must be a Sentry DSN like https://<key>@o<org>.ingest.de.sentry.io/<project> ' +
+        '(Sentry > Project settings > Client Keys).',
+    )
+  }
+  return new URL(dsn).origin
+}
+
 export const supabaseOrigin = (supabaseUrl) => {
   if (!supabaseUrl) {
     throw new Error(
@@ -33,8 +49,11 @@ export const supabaseOrigin = (supabaseUrl) => {
   return origin
 }
 
-export const securityHeaders = (supabaseUrl) => {
-  const connect = [`'self'`, supabaseOrigin(supabaseUrl), ...POSTHOG_ORIGINS].join(' ')
+export const securityHeaders = (supabaseUrl, sentryDsn) => {
+  // Supabase first, so a missing Supabase URL still stops the build.
+  const supabase = supabaseOrigin(supabaseUrl)
+  const sentry = sentryOrigin(sentryDsn)
+  const connect = [`'self'`, supabase, ...POSTHOG_ORIGINS, ...(sentry ? [sentry] : [])].join(' ')
   return {
     'Content-Security-Policy': `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${connect}; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'`,
   }
