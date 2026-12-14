@@ -1,5 +1,7 @@
 import { supabase } from '../lib/supabase.js'
+import { signupSource } from '../source.js'
 import { isValidTimeZone, phoneTimeZone, sessionsToComplete } from './days.js'
+import { sourceGroup } from './report.js'
 
 const check = ({ data, error }) => {
   if (error) throw error
@@ -148,9 +150,27 @@ export const resolveTimeZone = async () => {
 export const loadAdmin = async () => {
   const [summary, weeks] = await Promise.all([
     supabase.rpc('admin_summary'),
-    supabase.rpc('admin_weekly_actives', { weeks: 12 }),
+    supabase.rpc('admin_weekly_report', { weeks: 12 }),
   ])
   return { summary: check(summary)[0], weeks: check(weeks) }
+}
+
+// Counts one diagnostic start for the admin report: only "tiktok" or "other",
+// and the database adds the time. Nothing about the student is sent. Never
+// throws and is never awaited: if it fails, the diagnostic carries on and
+// the student sees nothing.
+export const recordDiagnosticStart = () => {
+  try {
+    if (!supabase) return
+    supabase
+      .rpc('record_diagnostic_start', { src: sourceGroup(signupSource()) })
+      .then(
+        () => {},
+        () => {},
+      )
+  } catch {
+    // Not counted.
+  }
 }
 
 // Deletes the logged-in student's account through the Netlify function,

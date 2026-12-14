@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { EVENTS, track } from '../analytics.js'
 import { BUTTON_ON_NAVY } from '../buttons.js'
 import Timeline from '../Timeline.jsx'
-import { loadContent } from './api.js'
+import { loadContent, recordDiagnosticStart } from './api.js'
 import { ClockIcon, CloseIcon, PhoneIcon, SourcesIcon, UnlockIcon } from './icons.jsx'
 import {
   clearDiagnosticProgress,
@@ -336,6 +336,7 @@ export default function Diagnostic() {
     if (fresh) {
       clearDiagnosticProgress()
       track(EVENTS.diagnosticStarted)
+      recordDiagnosticStart()
     }
     progressRef.current = start
     setProgress(start)
