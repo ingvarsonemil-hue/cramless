@@ -2,7 +2,8 @@ import { APP_NAME, CONTACT_EMAIL, TAGLINE } from './config.js'
 import { BUTTON_NAVY, BUTTON_ON_NAVY, BUTTON_OUTLINE } from './buttons.js'
 import { withAid } from './analytics.js'
 import { withSource } from './source.js'
-import Timeline from './Timeline.jsx'
+import ExampleResult from './ExampleResult.jsx'
+import SampleQuestion from './SampleQuestion.jsx'
 
 const STEPS = [
   ['Take the diagnostic', '10 questions across all 9 units. You’ll see which ones to practice first.'],
@@ -19,11 +20,11 @@ const QUESTIONS = [
     'What do you do with my email?',
     'We use it to send your login codes, and for nothing else. Delete your account any time and it’s gone.',
   ],
-  ['Does it cost anything?', 'No. Cramless is free.'],
+  [
+    'Who built this, and why is it free?',
+    'Built by Emil, a solo student builder. Cramless is free with no ads or catch while I improve it with APUSH students before May 7.',
+  ],
 ]
-
-// An example result for the hero: three high-weight units marked.
-const EXAMPLE_WEAK = [3, 5, 7]
 
 const CONTAINER = 'mx-auto w-full max-w-5xl px-4 sm:px-6'
 const H2 = 'font-display text-4xl font-black tracking-[-0.03em]'
@@ -60,9 +61,9 @@ export default function App({ aid = null }) {
               </a>
               <p className="mt-2 text-sm text-muted">10 questions · about 10 minutes · no login</p>
             </div>
-            <div className="mt-10 rounded-2xl border-[1.5px] border-ink/15 bg-white p-4 sm:p-6">
-              <p className="mb-3 text-sm font-semibold text-muted">Example result</p>
-              <Timeline marked={EXAMPLE_WEAK} label="The 9 APUSH units from 1491 to today, with 3 weak units marked" />
+            <div className="mt-10 grid gap-6">
+              <SampleQuestion diagnostic={diagnostic} />
+              <ExampleResult />
             </div>
           </section>
 
