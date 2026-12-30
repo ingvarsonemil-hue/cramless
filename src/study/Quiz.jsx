@@ -57,6 +57,8 @@ function Choice({ letter, text, state, onClick, disabled }) {
 // onAnswer(question, chosenIndex) may return a promise; the student only
 // moves on once it resolves, so nothing is lost on a bad connection.
 // renderHeader({ index, total }) draws the top bar.
+// onNext(index) runs when the student taps the button under the feedback.
+// feedbackExtra(index) may add something small below that button.
 // interstitial(question, index) may return a screen to show first (e.g. the
 // "you've seen every question in this unit" note), with a continue callback.
 export default function Quiz({
@@ -64,12 +66,14 @@ export default function Quiz({
   startIndex = 0,
   initialResults = [],
   onAnswer,
+  onNext,
   onFinish,
   renderHeader,
   unitLine,
   hint,
   finishLabel = 'See results',
   interstitial,
+  feedbackExtra,
 }) {
   const [index, setIndex] = useState(startIndex)
   const [chosen, setChosen] = useState(null)
@@ -111,6 +115,7 @@ export default function Quiz({
   }
 
   const next = () => {
+    onNext?.(index)
     if (isLast) {
       onFinish(results.current.filter(Boolean))
       return
@@ -186,6 +191,7 @@ export default function Quiz({
           <button ref={nextRef} type="button" onClick={next} className={`${PRIMARY} mt-4`}>
             {isLast ? finishLabel : 'Next question'}
           </button>
+          {feedbackExtra?.(index)}
         </section>
       )}
     </div>

@@ -10,6 +10,7 @@ import App from './App.jsx'
 import ErrorScreen from './ErrorScreen.jsx'
 import { EVENTS, startLandingAnalytics, startStudyAnalytics, track } from './analytics.js'
 import { rememberSource } from './source.js'
+import { captureStartNow } from './startNow.js'
 
 // Remember ?src= (for example ?src=tiktok) on this device, wherever the student lands.
 rememberSource()
@@ -34,6 +35,7 @@ if (isLanding) {
   track(EVENTS.landingViewed)
 } else {
   startStudyAnalytics()
+  captureStartNow()
 }
 
 let screen

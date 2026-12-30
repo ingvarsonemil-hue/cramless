@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { EVENTS, track } from '../analytics.js'
 import { BUTTON_ON_NAVY } from '../buttons.js'
+import { clearStartNow, firstStage, isStartNow } from '../startNow.js'
 import Timeline from '../Timeline.jsx'
 import { loadContent, recordDiagnosticStart } from './api.js'
+import HeardAbout from './HeardAbout.jsx'
+import { claimHeardAbout, HEARD_ABOUT_SKIPPED } from './heardAbout.js'
 import { ClockIcon, CloseIcon, PhoneIcon, SourcesIcon, UnlockIcon } from './icons.jsx'
 import {
   clearDiagnosticProgress,
@@ -53,6 +56,13 @@ function Feature({ icon, title, detail }) {
 
 // Board 1
 function Intro({ count, onStart }) {
+  // Counted once each time the screen is shown.
+  const counted = useRef(false)
+  useEffect(() => {
+    if (counted.current) return
+    counted.current = true
+    track(EVENTS.diagnosticIntroViewed)
+  }, [])
   return (
     <Page>
       <p className="font-semibold text-muted">Free APUSH diagnostic</p>
@@ -315,21 +325,19 @@ export default function Diagnostic() {
   const [content, setContent] = useState(null)
   const [error, setError] = useState(null)
   const [progress, setProgress] = useState(readDiagnosticProgress)
-  const [stage, setStage] = useState(() => (readDiagnosticProgress() ? 'resume' : 'intro'))
+  const [stage, setStage] = useState(() => firstStage({ hasProgress: Boolean(progress), startNow: isStartNow() }))
   const [results, setResults] = useState(null)
   const [saveState, setSaveState] = useState(null)
   const progressRef = useRef(progress)
+  // "Where did you hear about Cramless?": null (not shown) | 'open' | the answer.
+  const [heardAbout, setHeardAbout] = useState(null)
 
   const load = () => {
     setError(null)
     loadContent().then(setContent, setError)
   }
   useEffect(load, [])
-
-  if (error) return <ErrorScreen error={error} onRetry={load} />
-  if (!content) return <Loading />
-
-  const questions = diagnosticQuestions(content.questions)
+  useEffect(clearStartNow, [])
 
   const begin = (fresh) => {
     const start = fresh ? { startedAt: new Date().toISOString(), answers: [] } : progressRef.current
@@ -343,6 +351,24 @@ export default function Diagnostic() {
     setStage('quiz')
     window.scrollTo(0, 0)
   }
+
+  // From the landing page: start as soon as the questions are here, before
+  // the browser paints, so the start is counted as question 1 appears.
+  useLayoutEffect(() => {
+    if (stage === 'starting' && content) begin(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, content])
+
+  const answerHeardAbout = (source) => {
+    if (heardAbout !== 'open') return
+    setHeardAbout(source)
+    track(EVENTS.heardAbout, { source })
+  }
+
+  if (error) return <ErrorScreen error={error} onRetry={load} />
+  if (!content || stage === 'starting') return <Loading />
+
+  const questions = diagnosticQuestions(content.questions)
 
   const finish = async (finished) => {
     setStage('working')
@@ -432,7 +458,15 @@ export default function Diagnostic() {
         const answers = progressRef.current.answers.filter((a) => a.questionId !== question.id)
         progressRef.current = { ...progressRef.current, answers: [...answers, { questionId: question.id, chosenIndex }] }
         writeDiagnosticProgress(progressRef.current)
+        if (claimHeardAbout(questions.indexOf(question))) setHeardAbout('open')
       }}
+      // Moving on without tapping an option counts as skipping it.
+      // Either way it is done, so a retake doesn't show it again.
+      onNext={() => {
+        answerHeardAbout(HEARD_ABOUT_SKIPPED)
+        setHeardAbout(null)
+      }}
+      feedbackExtra={(index) => index === 0 && heardAbout && <HeardAbout answer={heardAbout} onAnswer={answerHeardAbout} />}
       onFinish={finish}
     />
   )

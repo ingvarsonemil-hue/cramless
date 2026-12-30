@@ -32,12 +32,13 @@
         </section>
 
         <h2>Without an account</h2>
-        <p>You can take the diagnostic without logging in. Your answers stay in your own browser and are not sent to us. The site sets no advertising cookies and has no advertising trackers. It saves a few small notes in your own browser: your diagnostic answers until you log in, which link brought you here, and your login so you stay signed in.</p>
+        <p>You can take the diagnostic without logging in. Your answers stay in your own browser and are not sent to us. The site sets no advertising cookies and has no advertising trackers. It saves a few small notes in your own browser: your diagnostic answers until you log in, which link brought you here, that we already asked where you heard about {{APP_NAME}}, and your login so you stay signed in.</p>
         <p>When you start the diagnostic, we count it: we save only the time and whether the link you came from was a TikTok link. Nothing else about you or your device is saved with it.</p>
 
         <h2>Usage stats</h2>
-        <p>To see where students get stuck, we count a few steps anonymously with PostHog, hosted in the EU: opening this site, starting and finishing the diagnostic, asking for a login code, logging in, and starting and finishing a daily session. With each step we note which link brought you here. Finishing the diagnostic also sends your score and the numbers of your 3 weakest units; finishing a session sends how many questions you answered.</p>
-        <p>We never send your name, your email or your answers. There are no screen recordings and no cookies, and nothing is saved in your browser for it: the anonymous ID lasts only while the page is open. When you log in, the steps are linked to a random account number, never your email. Logging out or deleting your account starts a new anonymous ID.</p>
+        <p>To see where students get stuck, we count a few steps anonymously with PostHog, hosted in the EU: opening this site, opening the diagnostic’s intro screen, starting and finishing the diagnostic, asking for a login code, logging in, and starting and finishing a daily session. With each step we note which link brought you here. Finishing the diagnostic also sends your score and the numbers of your 3 weakest units; finishing a session sends how many questions you answered.</p>
+        <p>After the first diagnostic question we ask once where you heard about {{APP_NAME}}. The option you tap, or that you skipped it, is sent to PostHog the same way. It is not saved in our database.</p>
+        <p>We never send your name, your email or your answers to practice questions. There are no screen recordings and no cookies, and the anonymous ID is not saved in your browser: it lasts only while the page is open. When you log in, the steps are linked to a random account number, never your email. Logging out or deleting your account starts a new anonymous ID.</p>
 
         <h2>Error reports</h2>
         <p>When something on this site breaks, it sends an error report to Sentry, hosted in the EU, so we can fix it. A report says what went wrong, which page you were on, your browser and device type, and the last few clicks, page changes and requests before it. Every web address is cut before the <code>?</code> or <code>#</code>, so login links and codes never leave your browser.</p>

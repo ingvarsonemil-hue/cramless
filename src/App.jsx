@@ -2,6 +2,7 @@ import { APP_NAME, CONTACT_EMAIL, TAGLINE } from './config.js'
 import { BUTTON_NAVY, BUTTON_ON_NAVY, BUTTON_OUTLINE } from './buttons.js'
 import { withAid } from './analytics.js'
 import { withSource } from './source.js'
+import { withStartNow } from './startNow.js'
 import ExampleResult from './ExampleResult.jsx'
 import SampleQuestion from './SampleQuestion.jsx'
 
@@ -32,7 +33,8 @@ const H2 = 'font-display text-4xl font-black tracking-[-0.03em]'
 export default function App({ aid = null }) {
   // Keeps ?src= (for example ?src=tiktok) so we know where students came from,
   // and the anonymous stats ID so the funnel stays connected (see analytics.js).
-  const diagnostic = withAid(withSource('/diagnostic'), aid)
+  // ?start=1 opens question 1 instead of the intro (see startNow.js).
+  const diagnostic = withStartNow(withAid(withSource('/diagnostic'), aid))
 
   return (
     <>
@@ -60,6 +62,7 @@ export default function App({ aid = null }) {
                 Take the free diagnostic
               </a>
               <p className="mt-2 text-sm text-muted">10 questions · about 10 minutes · no login</p>
+              <p className="mt-1 text-sm text-muted">Free. No payment details, no subscription.</p>
             </div>
             <div className="mt-10 grid gap-6">
               <SampleQuestion diagnostic={diagnostic} />
@@ -69,6 +72,9 @@ export default function App({ aid = null }) {
 
           <section className="mt-14">
             <h2 className={H2}>How it works</h2>
+            <p className="mt-3 max-w-2xl text-lg">
+              135 source-based practice questions across all 9 units of the College Board APUSH course.
+            </p>
             <ol className="mt-5 grid gap-4 lg:grid-cols-3 lg:gap-8">
               {STEPS.map(([title, line]) => (
                 <li key={title}>

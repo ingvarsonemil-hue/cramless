@@ -7,12 +7,14 @@
 // * A diagnostic in progress, so a student can pick up where they left off.
 // * The session timer, so a resumed session keeps its time on this phone.
 // * Which units already showed the "you've seen every question" note.
+// * That "Where did you hear about Cramless?" was asked (never the answer).
 import { forgetSource } from '../source.js'
 
 const RESULT = 'cramless_diagnostic_v1'
 const PROGRESS = 'cramless_diagnostic_progress_v1'
 const TIMER = 'cramless_session_timer_v1'
 const SEEN_ALL = 'cramless_seen_all_units_v1'
+const HEARD_ABOUT_ASKED = 'cramless_heard_about_asked_v1'
 
 const read = (key) => {
   try {
@@ -64,7 +66,12 @@ export const writeTimer = (sessionId, seconds) => write(TIMER, { sessionId, seco
 export const hasSeenAllNote = (unitId) => (read(SEEN_ALL) ?? []).includes(unitId)
 export const markSeenAllNote = (unitId) => write(SEEN_ALL, [...new Set([...(read(SEEN_ALL) ?? []), unitId])])
 
+export const wasHeardAboutAsked = () => read(HEARD_ABOUT_ASKED) === true
+export const markHeardAboutAsked = () => write(HEARD_ABOUT_ASKED, true)
+
 // After an account is deleted, nothing of it should stay on this phone.
+// HEARD_ABOUT_ASKED stays: it is about the device, not the account, and it
+// keeps the question to once per device.
 export const clearAllLocal = () => {
   for (const key of [RESULT, PROGRESS, TIMER, SEEN_ALL]) remove(key)
   forgetSource()

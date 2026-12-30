@@ -7,7 +7,8 @@
 // - persistence 'memory': no cookies, no localStorage, no sessionStorage. The
 //   anonymous ID lives in page memory and is gone on the next page load.
 // - Never send names, emails or answers. Event properties are only the ones
-//   passed in this app (src, a score, unit ids, a count), and URLs are cut to
+//   passed in this app (src, a score, unit ids, a count, and the tapped option
+//   for where they heard about Cramless), and URLs are cut to
 //   the path and ?src= before sending, so a login link's #access_token or any
 //   other query value never leaves the browser.
 // - identify() gets the Supabase user id and nothing else.
@@ -33,7 +34,9 @@ const KEY = import.meta.env?.VITE_POSTHOG_KEY
 
 export const EVENTS = Object.freeze({
   landingViewed: 'landing_viewed',
+  diagnosticIntroViewed: 'diagnostic_intro_viewed',
   diagnosticStarted: 'diagnostic_started',
+  heardAbout: 'heard_about',
   diagnosticCompleted: 'diagnostic_completed',
   loginCodeRequested: 'login_code_requested',
   signedIn: 'signed_in',
