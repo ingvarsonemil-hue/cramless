@@ -304,10 +304,15 @@ function EmailStep({ initialEmail, onSent }) {
         </p>
       )}
       <p className="mt-4 text-sm text-muted">
-        We save your email and your answers so you can track progress.{' '}
-        <a href="/privacy.html" className="inline-block py-3 font-semibold text-ink underline underline-offset-4">
-          Privacy
+        We save your email and your answers so you can track progress. By continuing, you agree to the{' '}
+        <a href="/terms.html" className="py-3 font-semibold text-ink underline underline-offset-4">
+          Terms
+        </a>{' '}
+        and{' '}
+        <a href="/privacy.html" className="py-3 font-semibold text-ink underline underline-offset-4">
+          Privacy Policy
         </a>
+        .
       </p>
     </Page>
   )

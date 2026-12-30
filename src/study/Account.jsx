@@ -118,6 +118,10 @@ export default function Account() {
           <span>Privacy</span>
           <ChevronIcon size={18} className="text-muted" />
         </a>
+        <a href="/terms.html" className={ROW}>
+          <span>Terms</span>
+          <ChevronIcon size={18} className="text-muted" />
+        </a>
         <a href={`mailto:${CONTACT_EMAIL}`} className={ROW}>
           <span>Contact us</span>
           <ChevronIcon size={18} className="text-muted" />

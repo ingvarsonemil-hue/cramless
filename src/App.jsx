@@ -18,7 +18,7 @@ const QUESTIONS = [
   ],
   [
     'What do you do with my email?',
-    'We use it to send your login codes, and for nothing else. Delete your account any time and it’s gone.',
+    'We use it to send your login codes, and for nothing else. Delete your account any time, and your email and answers are deleted from our database.',
   ],
   [
     'Who built this, and why is it free?',
@@ -111,6 +111,9 @@ export default function App({ aid = null }) {
         </span>
         <a href="/privacy.html" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink sm:min-h-0">
           Privacy
+        </a>
+        <a href="/terms.html" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink sm:min-h-0">
+          Terms
         </a>
         {CONTACT_EMAIL && (
           <a

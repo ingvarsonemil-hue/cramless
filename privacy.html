@@ -27,7 +27,7 @@
             <li>Waitlist: if you joined before launch, we keep what you typed into the form, to tell you Cramless is open.</li>
             <li>Account: we keep your email and your practice answers. Nothing else.</li>
             <li>No ads, and we never sell your data. We count anonymous usage stats with PostHog (EU), with no recordings and no cookies. When something breaks, an error report goes to Sentry (EU), without your email or answers.</li>
-            <li>Delete your account any time from <strong>Account</strong>, and it’s all gone right away.</li>
+            <li>Delete your account any time from <strong>Account</strong>, and your email and answers are deleted from our database right away.</li>
           </ul>
         </section>
 
@@ -63,12 +63,13 @@
           <li>Which link brought you here, for example a specific video, if the link said so.</li>
         </ul>
         <p>We don’t collect your name, school, location or phone number.</p>
-        <p>Your email is used only to send you login codes. Your answers show your progress and decide which units your daily sessions focus on. We also count how many students complete a session each week. That count is a number, not a list of names.</p>
+        <p>Your email is used only to send you login codes. The codes are sent by email through Resend, which receives your email address to deliver them. Your answers show your progress and decide which units your daily sessions focus on. We also count how many students complete a session each week. That count is a number, not a list of names.</p>
         <p>When you ask for a login code, Cloudflare Turnstile checks that the request comes from a person and not a bot, so nobody can flood inboxes with codes. To do that, Cloudflare looks at technical information about your browser and device. It doesn’t ask for your name or email.</p>
-        <p>Accounts and answers are stored by Supabase, our database provider. Only you can see your own answers; the database blocks other students from reading them. Netlify, Supabase, Cloudflare, PostHog and Sentry may keep data on servers outside your country.</p>
+        <p>Accounts and answers are stored by Supabase, our database provider. Only you can see your own answers; the database blocks other students from reading them. Netlify, Supabase, Resend, Cloudflare, PostHog and Sentry may keep data on servers outside your country.</p>
 
         <h2>Deleting your account</h2>
-        <p>Open <strong>Account</strong> while logged in and tap <strong>Delete my account</strong>. After you confirm, your email, your diagnostic, every answer and every session are deleted straight away. This can’t be undone. We also clear your results from that browser.</p>
+        <p>Open <strong>Account</strong> while logged in and tap <strong>Delete my account</strong>. After you confirm, your email, your diagnostic, every answer and every session are deleted from our database straight away. This can’t be undone. We also clear your results from that browser.</p>
+        <p>Some records stay with our providers after that. Resend keeps a log of the login emails it sent you, which can include your address, and PostHog and Sentry keep past usage stats and error reports under your random account number, never your email.</p>
         <p>Deleting your account does not remove a waitlist signup, which is stored separately. Write to {{CONTACT_LINE}} and we’ll remove that too.</p>
 
         <h2>Your choices</h2>

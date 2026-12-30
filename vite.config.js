@@ -134,7 +134,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
     plugins,
     build: {
       rollupOptions: {
-        input: { main: 'index.html', privacy: 'privacy.html' },
+        input: { main: 'index.html', privacy: 'privacy.html', terms: 'terms.html' },
       },
     },
   }
