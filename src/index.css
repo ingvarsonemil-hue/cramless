@@ -27,6 +27,34 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Lined paper on the landing page. Text here uses line heights and gaps in
+   whole --rule steps, and the line is drawn just under the baseline, so words
+   sit on the lines instead of being cut by them. */
+.lined {
+  --rule: 1.5rem;
+  background-color: var(--color-page);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Crect y='20' width='8' height='1' fill='%23101A33' fill-opacity='.09'/%3E%3C/svg%3E");
+  line-height: var(--rule);
+}
+
+@media (min-width: 64rem) {
+  .lined {
+    --rule: 1.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='28'%3E%3Crect y='23' width='8' height='1' fill='%23101A33' fill-opacity='.09'/%3E%3C/svg%3E");
+  }
+}
+
+/* A highlighter stroke behind words. A flat yellow image rather than a
+   background color, so it stays inside its own line and never covers the
+   letters above. */
+.highlight {
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1' preserveAspectRatio='none'%3E%3Crect width='1' height='1' fill='%23F5E663'/%3E%3C/svg%3E") 0 60% / 100% 74% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* Figtree runs at 400 and 600 only. */
 strong,
 b,

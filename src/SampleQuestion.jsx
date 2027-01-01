@@ -29,8 +29,10 @@ function Choice({ letter, text, state, onClick, disabled }) {
       aria-pressed={state === 'right-mine' || state === 'wrong-mine'}
       className={`press flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-[10px] px-4 py-3.5 text-left leading-snug text-ink disabled:cursor-default ${tone}`}
     >
-      <strong className="w-4 shrink-0 self-start">{letter}</strong>
-      <span className="min-w-0 flex-1">{text}</span>
+      <span className="flex min-w-0 flex-1 items-baseline gap-3">
+        <strong className="w-4 shrink-0">{letter}</strong>
+        <span className="min-w-0 flex-1">{text}</span>
+      </span>
       {(state === 'right' || state === 'right-mine') && (
         <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-blue-deep">
           <CheckIcon size={18} />
@@ -74,22 +76,22 @@ export default function SampleQuestion({ diagnostic }) {
   }
 
   return (
-    <section aria-labelledby={headingId} className="rounded-2xl border-[1.5px] border-ink/15 bg-white p-4 sm:p-6">
-      <h2 id={headingId} className="font-display text-2xl leading-tight font-black tracking-[-0.02em]">
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId} className="font-display text-3xl leading-tight font-black tracking-[-0.03em] lg:text-4xl">
         Try one real APUSH question
       </h2>
-      <p className="mt-1 text-sm text-muted">
-        Unit {UNIT.id} · {UNIT.period} · {UNIT.examWeight} of the exam
+      <p className="mt-2 text-muted">
+        From Unit {UNIT.id}, {UNIT.period}. Worth {UNIT.examWeight} of the exam.
       </p>
 
-      <div className="mt-4 lg:grid lg:grid-cols-2 lg:gap-8">
-        <figure className="m-0 self-start rounded-xl border-[1.5px] border-ink/20 bg-page p-4">
+      <div className="mt-6 lg:mt-8 lg:grid lg:grid-cols-2 lg:gap-12">
+        <figure className="m-0 self-start rounded-xl bg-page p-4 lg:p-6">
           <figcaption className="text-sm leading-snug font-semibold text-muted">{q.stimulus.intro}</figcaption>
-          <blockquote className="m-0 mt-3 leading-[1.55]">{q.stimulus.body}</blockquote>
+          <blockquote className="m-0 mt-3 leading-[1.55] lg:text-lg">{q.stimulus.body}</blockquote>
           <p className="mt-3 text-xs text-muted">Source: {q.stimulus.citation}</p>
         </figure>
 
-        <div className="mt-5 lg:mt-0">
+        <div className="mt-6 lg:mt-0">
           <p id={promptId} className="text-[19px] leading-[1.4] font-semibold">
             {q.prompt}
           </p>
