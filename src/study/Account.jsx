@@ -22,10 +22,11 @@ function DeleteSheet({ email, counts, onCancel }) {
     setBusy(true)
     setError(null)
     try {
-      await deleteMyAccount()
-      resetAnalytics()
-      clearAllLocal()
-      navigate('/account/deleted', { replace: true })
+      await deleteMyAccount(() => {
+        resetAnalytics()
+        clearAllLocal()
+        navigate('/account/deleted', { replace: true })
+      })
     } catch (err) {
       setError(err)
       setBusy(false)

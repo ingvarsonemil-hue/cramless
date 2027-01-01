@@ -489,6 +489,11 @@ export default function Home({ syncState }) {
           We couldn’t save the diagnostic from this phone. Your sessions still work.
         </p>
       )}
+      {syncState === 'limit' && (
+        <p role="status" className="mb-4 rounded-xl bg-white px-4 py-3 text-[15px] font-semibold">
+          You’ve reached today’s session limit. Your diagnostic is safe on this phone and moves to your account when you come back tomorrow.
+        </p>
+      )}
       {screen}
     </Page>
   )

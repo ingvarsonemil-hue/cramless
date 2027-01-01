@@ -5,7 +5,7 @@ import { signupSource } from '../source.js'
 import { phoneTimeZone } from './days.js'
 import { AlertIcon, InfoIcon, MailIcon, PhoneIcon } from './icons.jsx'
 import { readDiagnosticProgress, readLocalDiagnostic } from './localDiagnostic.js'
-import { CODE_LENGTH, formatCode, normalizeCode } from './plan.js'
+import { formatCode, isFullCode, normalizeCode } from './plan.js'
 import { CAPTCHA_MESSAGE, CaptchaBox, CaptchaError, useCaptcha } from './turnstile.jsx'
 import { H1, IconTile, INPUT, Link, Page, PRIMARY, Spacer, TEXT_LINK } from './ui.jsx'
 
@@ -41,7 +41,7 @@ function useCountdown() {
   return [left, () => setLeft(RESEND_SECONDS)]
 }
 
-// Asks Supabase to email a 6-digit code (and a login link). Every send,
+// Asks Supabase to email a login code (and a login link). Every send,
 // including "send a new code", carries a fresh Turnstile token, which
 // Supabase checks once captcha protection is on. Returns { error }.
 const requestCode = async (email, { newAccountOk, captcha }) => {
@@ -85,8 +85,8 @@ function CodeStep({ email, onChangeEmail }) {
   }, [])
 
   const verify = async (token) => {
-    if (token.length < CODE_LENGTH) {
-      setError(`Enter all ${CODE_LENGTH} digits from the email.`)
+    if (!isFullCode(token)) {
+      setError('Enter every digit of the code in the email.')
       return
     }
     setBusy(true)
@@ -118,7 +118,7 @@ function CodeStep({ email, onChangeEmail }) {
     event.preventDefault()
     setDigits(pasted)
     setError(null)
-    if (pasted.length === CODE_LENGTH) verify(pasted)
+    if (isFullCode(pasted)) verify(pasted)
   }
 
   const onChange = (event) => {
@@ -127,7 +127,7 @@ function CodeStep({ email, onChangeEmail }) {
     setError(null)
     // A pasted or autofilled code logs in straight away.
     const type = event.nativeEvent?.inputType
-    if (next.length === CODE_LENGTH && (type === 'insertFromPaste' || type === undefined || type === 'insertReplacementText')) {
+    if (isFullCode(next) && (type === 'insertFromPaste' || type === undefined || type === 'insertReplacementText')) {
       verify(next)
     }
   }
@@ -166,7 +166,7 @@ function CodeStep({ email, onChangeEmail }) {
         }}
       >
         <label htmlFor={`${id}-code`} className="mb-2 block text-sm font-semibold">
-          6-digit code
+          Login code
         </label>
         <input
           ref={inputRef}
@@ -251,7 +251,7 @@ function EmailStep({ initialEmail, onSent }) {
   return (
     <Page right={null}>
       <h1 className={H1}>{local ? 'Save your results' : 'Log in'}</h1>
-      <p className="mt-3 text-lg leading-[1.45]">No password. We email you a 6-digit code. New here? This makes your account.</p>
+      <p className="mt-3 text-lg leading-[1.45]">No password. We email you a login code. New here? This makes your account.</p>
       <form onSubmit={submit} noValidate className="mt-6">
         <label htmlFor={`${id}-email`} className="mb-2 block text-sm font-semibold">
           Email

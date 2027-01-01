@@ -145,6 +145,10 @@ export const timeOfDay = (date, tz = phoneTimeZone()) =>
 // enforces the same number when a session is completed.
 export const MIN_DAILY_ANSWERS = 10
 
+// New sessions an account can start in any 24 hours, diagnostics included. The
+// database enforces it (daily_session_limit()); this is only for the message.
+export const DAILY_SESSION_LIMIT = 20
+
 // Open daily sessions that should be completed now, so a failed final save
 // can't lose a day: ones with every question answered, and ones from an
 // earlier day with at least MIN_DAILY_ANSWERS. Today's partial session stays

@@ -4,6 +4,8 @@ import { BUTTON_ON_NAVY } from '../buttons.js'
 import { clearStartNow, firstStage, isStartNow } from '../startNow.js'
 import Timeline from '../Timeline.jsx'
 import { loadContent, recordDiagnosticStart } from './api.js'
+import { DAILY_SESSION_LIMIT } from './days.js'
+import { isSessionLimit } from './errors.js'
 import HeardAbout from './HeardAbout.jsx'
 import { claimHeardAbout, HEARD_ABOUT_SKIPPED } from './heardAbout.js'
 import { ClockIcon, CloseIcon, PhoneIcon, SourcesIcon, UnlockIcon } from './icons.jsx'
@@ -271,15 +273,17 @@ function Results({ units, results, saveState, signedIn, onRetake }) {
         {signedIn ? (
           <>
             <h2 className="font-display text-[26px] leading-[1.1] font-black tracking-[-0.02em]">
-              {saveState === 'error' ? 'We couldn’t save this one' : 'Saved to your account'}
+              {saveState === 'error' ? 'We couldn’t save this one' : saveState === 'limit' ? 'Saved on this phone for now' : 'Saved to your account'}
             </h2>
             <p className="mt-3 leading-normal">
               {saveState === 'error'
                 ? 'Your daily sessions still work and will find your weak units as you go.'
-                : `Each day: 15 minutes of questions${focus.length ? `, with more from Units ${focusText}` : ''}.`}
+                : saveState === 'limit'
+                  ? `You’ve started ${DAILY_SESSION_LIMIT} sessions in 24 hours, which is the limit. This moves to your account when you come back tomorrow.`
+                  : `Each day: 15 minutes of questions${focus.length ? `, with more from Units ${focusText}` : ''}.`}
             </p>
             <Link to="/study" className={`${RESULTS_BUTTON} mt-5`}>
-              Start today’s 15 minutes
+              {saveState === 'limit' ? 'See my progress' : 'Start today’s 15 minutes'}
             </Link>
           </>
         ) : (
@@ -395,7 +399,8 @@ export default function Diagnostic() {
     if (session) {
       state = await saveDiagnosticToAccount(result).then(
         () => 'saved',
-        () => 'error',
+        // Over the daily limit, it waits on this phone and is saved later.
+        (error) => (isSessionLimit(error) && writeLocalDiagnostic(result) ? 'limit' : 'error'),
       )
     } else {
       state = writeLocalDiagnostic(result) ? 'local' : 'local-failed'

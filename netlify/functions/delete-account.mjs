@@ -1,6 +1,6 @@
 // Deletes the logged-in student's account and everything tied to it.
 //
-// POST /.netlify/functions/delete-account
+// POST /api/delete-account
 // Authorization: Bearer <the student's Supabase access token>
 //
 // How it stays safe
@@ -12,6 +12,8 @@
 //   rejects expired, tampered or signed-out tokens.
 // * Deleting the auth user removes their profile, sessions and answers too:
 //   every student table references auth.users with ON DELETE CASCADE.
+// * Netlify limits each IP address to 5 requests a minute (see config below)
+//   and answers 429 itself past that.
 import { createClient } from '@supabase/supabase-js'
 
 const json = (status, body) =>
@@ -19,6 +21,15 @@ const json = (status, body) =>
     status,
     headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
   })
+
+// Must match DELETE_ACCOUNT_URL in src/study/deleteAccount.js. With a path set,
+// /.netlify/functions/delete-account no longer works.
+// aggregateBy must be a list: Netlify's bundler quietly turns a plain 'ip' into
+// one limit shared by everybody. Free plans only allow ip and domain together.
+export const config = {
+  path: '/api/delete-account',
+  rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+}
 
 export default async (request) => {
   if (request.method !== 'POST') return json(405, { error: 'Use POST.' })

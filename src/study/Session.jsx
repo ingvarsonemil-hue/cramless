@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { EVENTS, track } from '../analytics.js'
 import { completeFinishedSessions, completeSession, loadContent, loadMyHistory, loadMySessions, loadOpenSession, recordAnswer, startSession } from './api.js'
-import { clock, completedDays, currentStreak, dayKey, MIN_DAILY_ANSWERS, startOfDay } from './days.js'
+import { clock, completedDays, currentStreak, DAILY_SESSION_LIMIT, dayKey, MIN_DAILY_ANSWERS, startOfDay } from './days.js'
+import { isSessionLimit } from './errors.js'
 import { ClockIcon, CloseIcon, FlameIcon, RepeatIcon } from './icons.jsx'
 import { hasSeenAllNote, markSeenAllNote, readTimer, writeTimer } from './localDiagnostic.js'
 import { percent, pickDailyQuestions, rankUnits, unitCoverage, unitStats, WEAK_UNIT_COUNT } from './plan.js'
@@ -9,7 +10,9 @@ import Quiz from './Quiz.jsx'
 import {
   CARD,
   ErrorScreen,
+  H1,
   H2,
+  IconTile,
   Link,
   Loading,
   navigate,
@@ -284,6 +287,28 @@ function Summary({ results, units, focus, score, seconds, streak, streakBefore, 
   )
 }
 
+// The database refused a new session: this account has started too many today.
+function SessionLimit() {
+  return (
+    <Page>
+      <div role="alert" className="flex flex-1 flex-col">
+        <IconTile>
+          <ClockIcon size={30} />
+        </IconTile>
+        <h1 className={`${H1} mt-5`}>That’s enough for today</h1>
+        <p className="mt-3 text-lg leading-[1.45]">
+          You’ve started {DAILY_SESSION_LIMIT} sessions in the last 24 hours, which is the limit. Your answers from those
+          sessions are saved. Get some rest and come back tomorrow.
+        </p>
+        <Spacer />
+        <Link to="/study" className={PRIMARY}>
+          See my progress
+        </Link>
+      </div>
+    </Page>
+  )
+}
+
 export default function Session() {
   const { search } = useLocation()
   const fresh = new URLSearchParams(search).has('again')
@@ -293,6 +318,7 @@ export default function Session() {
   const [results, setResults] = useState(null)
   const [score, setScore] = useState(null)
   const [finishError, setFinishError] = useState(null)
+  const [limited, setLimited] = useState(false)
   const [quitOpen, setQuitOpen] = useState(false)
   const [answeredCount, setAnsweredCount] = useState(0)
   const sessionId = useRef(null)
@@ -381,6 +407,7 @@ export default function Session() {
       })
       .catch((err) => {
         starting.current = null
+        if (isSessionLimit(err)) setLimited(true)
         throw err
       })
     return starting.current
@@ -403,6 +430,7 @@ export default function Session() {
   }
 
   if (error) return <ErrorScreen error={error} onRetry={() => setRound((r) => r + 1)} />
+  if (limited) return <SessionLimit />
   if (!plan) return <Loading label="Picking today’s questions…" />
 
   if (results) {

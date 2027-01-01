@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase.js'
 import { signupSource } from '../source.js'
+import { deleteAccount } from './deleteAccount.js'
 import { isValidTimeZone, phoneTimeZone, sessionsToComplete } from './days.js'
 import { sourceGroup } from './report.js'
 
@@ -173,22 +174,5 @@ export const recordDiagnosticStart = () => {
   }
 }
 
-// Deletes the logged-in student's account through the Netlify function,
-// which checks their login token and deletes only that user.
-export const deleteMyAccount = async () => {
-  const { data } = await supabase.auth.getSession()
-  const token = data.session?.access_token
-  if (!token) throw new Error('Log in again, then delete.')
-  const res = await fetch('/.netlify/functions/delete-account', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}` },
-  })
-  const body = await res.json().catch(() => ({}))
-  if (!res.ok) {
-    const error = new Error(body.error ?? 'We could not delete your account. Try again in a minute.')
-    error.status = res.status
-    throw error
-  }
-  // The user no longer exists, so only clear the login on this phone.
-  await supabase.auth.signOut({ scope: 'local' })
-}
+// onDeleted runs only once the server has confirmed the deletion.
+export const deleteMyAccount = (onDeleted) => deleteAccount({ auth: supabase.auth, onDeleted })

@@ -9,6 +9,7 @@ import Home from './Home.jsx'
 import Login, { LinkExpired, LoggingIn } from './Login.jsx'
 import Session from './Session.jsx'
 import { resolveTimeZone } from './api.js'
+import { isSessionLimit } from './errors.js'
 import { syncLocalDiagnostic } from './sync.js'
 import { AuthContext, H1, Loading, navigate, NotFound, Page, useLocation } from './ui.jsx'
 
@@ -86,7 +87,7 @@ export default function StudyApp() {
     const t = setTimeout(() => {
       syncLocalDiagnostic().then(
         () => setSyncState('done'),
-        () => setSyncState('error'),
+        (error) => setSyncState(isSessionLimit(error) ? 'limit' : 'error'),
       )
       resolveTimeZone().then(setTimeZone)
     }, 0)

@@ -114,11 +114,17 @@ export const choiceOrder = (random = Math.random) => shuffle([0, 1, 2, 3], rando
 export const percent = (correct, attempted) => (attempted ? Math.round((correct / attempted) * 100) : null)
 
 // The login code box accepts a pasted code with or without a space, or a
-// whole line like "Your Cramless code: 123 456". Keeps the first 6 digits.
-export const CODE_LENGTH = 6
-export const normalizeCode = (value) => String(value ?? '').replace(/\D/g, '').slice(0, CODE_LENGTH)
-// Shown as "123 456" so it is easy to compare with the email.
-export const formatCode = (digits) => (digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : digits)
+// whole line like "Your Cramless code: 1234 5678". Keeps the first 8 digits.
+// Codes are 6 or 8 digits, whichever "Email OTP length" in Supabase says, so
+// that setting can change without breaking a login under way.
+export const CODE_LENGTHS = [6, 8]
+export const normalizeCode = (value) => String(value ?? '').replace(/\D/g, '').slice(0, Math.max(...CODE_LENGTHS))
+export const isFullCode = (digits) => CODE_LENGTHS.includes(digits.length)
+// Shown as "123 456" or "1234 5678" so it is easy to compare with the email.
+export const formatCode = (digits) => {
+  const half = digits.length > 6 ? 4 : 3
+  return digits.length > half ? `${digits.slice(0, half)} ${digits.slice(half)}` : digits
+}
 
 // How much of a unit the student has seen before. history: answers.
 // Returns { total, seen, lastRight, lastWrong }.

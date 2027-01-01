@@ -4,7 +4,7 @@ Landing page and v1 of the APUSH study loop.
 
 - `/` is the landing page. Its buttons go to the free diagnostic.
 - `/diagnostic` is a free 10-question diagnostic. No login. It ends with the student's weakest units.
-- `/login` sends a Supabase login email containing a link and a 6-digit code. Cloudflare Turnstile checks each request, so bots can't burn the email quota.
+- `/login` sends a Supabase login email containing a link and a login code. Cloudflare Turnstile checks each request, so bots can't burn the email quota.
 - `/study` shows progress per unit and the days left until the exam (May 7, 2027).
 - `/session` is the daily session: 15 questions, 9 of them from the 3 weakest units. A 15-minute timer shows a notice when time is up but doesn't stop the session.
 - `/admin` shows weekly active students. It only works for emails in the `admins` table.
@@ -22,6 +22,9 @@ Do these steps once, in this order.
    - `20261203000001_grants.sql`: table access for the browser. New Supabase projects don't grant this automatically; without it every request fails with "permission denied".
    - `20261203000002_daily_session_rules.sql`: a daily session counts only with at least 10 answers, only to its own picked questions, dated by its last answer.
    - `20261203000003_time_zone.sql`: the student's time zone on their profile.
+   - `20261214000000_weekly_report.sql`: the weekly report on the admin page.
+   - `20270101000000_lock_rls_auto_enable.sql`: stops the browser roles calling `rls_auto_enable()`. Does nothing if the project doesn't have it, and stops with an error if it isn't an event trigger.
+   - `20270101000001_daily_session_limit.sql`: at most 20 new sessions per account in any 24 hours.
 
    Every migration is safe to run again. To rebuild, run them all in order.
 4. In the SQL editor, run all of `supabase/seed.sql`. This loads the 135 questions. Run it again whenever the questions change.
@@ -33,7 +36,7 @@ If you use the Supabase CLI instead: `supabase link`, then `supabase db push`, t
 In Supabase, go to Authentication:
 
 - **URL Configuration**: set Site URL to `https://trycramless.com`. Add `https://trycramless.com/**` and `http://localhost:5173/**` to Redirect URLs.
-- **Email Templates**: edit both "Magic Link" and "Confirm signup" so the email shows the 6-digit code as well as the link. The subject can be `Your Cramless code: {{ .Token }}`. Students who open Cramless inside TikTok or Instagram should type the code, because a tapped link opens in a different browser that does not have their diagnostic.
+- **Email Templates**: edit both "Magic Link" and "Confirm signup" so the email shows the code as well as the link. Don't say how many digits it has. The subject can be `Your Cramless code: {{ .Token }}`. Students who open Cramless inside TikTok or Instagram should type the code, because a tapped link opens in a different browser that does not have their diagnostic.
 
   ```html
   <h2>Your Cramless login</h2>
@@ -42,7 +45,7 @@ In Supabase, go to Authentication:
   ```
 
 - **SMTP Settings**: use custom SMTP (Resend, sending from hello@trycramless.com). Supabase's built-in email is only for testing.
-- **Email OTP length**: keep it at 6 digits. The code box expects 6.
+- **Email OTP length**: 8 digits. The code box accepts 6 or 8 (`CODE_LENGTHS` in `src/study/plan.js`).
 
 ### 3. Connect the site
 
@@ -103,6 +106,8 @@ A daily session counts for a day once it has at least 10 answers. Students can e
 - Questions are public, because the diagnostic works without login. That includes the answer key, so a determined student could look up answers. They would only be fooling themselves.
 - The database grades every answer and counts every score. The browser can't mark an answer correct or change a score.
 - `admins` and the `weekly_actives` view can't be read from the browser. The admin page goes through `admin_summary()` and `admin_weekly_actives()`, which first check that the caller's confirmed email is in `admins`.
+- An account can start at most 20 sessions in any 24 hours, diagnostics included (`limit_daily_sessions` trigger). Resuming and finishing are never blocked.
+- `/api/delete-account` allows 5 requests a minute per IP address (Netlify rate limiting, set in the function). The Free plan allows 2 such rules per project; this is the only one.
 - Only the anon key is in the frontend. The service role key lives only in Netlify's environment variables, used by the delete-account function.
 
 ## Questions

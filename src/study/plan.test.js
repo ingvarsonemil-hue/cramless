@@ -77,13 +77,25 @@ test('a brand new student gets a full session', () => {
 
 test('code box accepts pasted codes with or without a space', async () => {
   const { normalizeCode, formatCode } = await import('./plan.js')
-  assert.equal(normalizeCode('123456'), '123456')
-  assert.equal(normalizeCode('123 456'), '123456')
-  assert.equal(normalizeCode(' 123-456 '), '123456')
-  assert.equal(normalizeCode('Your Cramless code: 481 275'), '481275')
-  assert.equal(normalizeCode('1234567'), '123456')
-  assert.equal(formatCode('481275'), '481 275')
+  assert.equal(normalizeCode('12345678'), '12345678')
+  assert.equal(normalizeCode('1234 5678'), '12345678')
+  assert.equal(normalizeCode(' 1234-5678 '), '12345678')
+  assert.equal(normalizeCode('Your Cramless code: 4812 7539'), '48127539')
+  assert.equal(normalizeCode('123456789'), '12345678')
+  assert.equal(normalizeCode(null), '')
+  assert.equal(formatCode('48127539'), '4812 7539')
+  assert.equal(formatCode('4812753'), '4812 753')
   assert.equal(formatCode('48'), '48')
+})
+
+test('6-digit codes still work until Supabase sends 8', async () => {
+  const { isFullCode, normalizeCode, formatCode } = await import('./plan.js')
+  assert.equal(normalizeCode('Your Cramless code: 481 275'), '481275')
+  assert.equal(formatCode('481275'), '481 275')
+  assert.deepEqual(
+    ['', '12345', '123456', '1234567', '12345678'].map(isFullCode),
+    [false, false, true, false, true],
+  )
 })
 
 test('unit coverage counts seen questions by their latest answer', async () => {
